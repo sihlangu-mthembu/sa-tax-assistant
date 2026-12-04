@@ -1,5 +1,10 @@
 name: kaggle-status
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: "kernel slug to delete first (optional)"
+        default: ""
 jobs:
   status:
     runs-on: ubuntu-latest
@@ -7,6 +12,8 @@ jobs:
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
     steps:
       - run: pip install -q -U kaggle six
+      - if: inputs.delete != ''
+        run: kaggle kernels delete sihlangumthembu/${{ inputs.delete }} -y || python -c "from kaggle.api.kaggle_api_extended import KaggleApi as K; a=K(); a.authenticate(); print(a.kernels_delete('sihlangumthembu/${{ inputs.delete }}'))"
       - run: |
           kaggle kernels list --mine -v || true
           for k in sa-tax-probe sa-tax-evalbase sa-tax-train; do kaggle kernels status sihlangumthembu/$k || true; done

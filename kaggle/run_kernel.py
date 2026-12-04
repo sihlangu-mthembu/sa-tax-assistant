@@ -1,6 +1,6 @@
 """Push a Kaggle kernel from a folder, wait for it, download its output and print the log.
 Usage: python kaggle/run_kernel.py <folder> [timeout_minutes]"""
-import json, subprocess, sys, time
+import json, os, subprocess, sys, time
 from pathlib import Path
 
 folder = Path(sys.argv[1]); timeout = int(sys.argv[2]) if len(sys.argv) > 2 else 60
@@ -20,7 +20,8 @@ def sh(args, timeout=120):
         return "TIMEOUT " + " ".join(args)
 
 
-print(sh(["kaggle", "kernels", "push", "-p", str(folder)], 300), flush=True)
+acc = os.environ.get("KAGGLE_ACCELERATOR", "NvidiaTeslaT4")
+print(sh(["kaggle", "kernels", "push", "-p", str(folder), "--accelerator", acc], 300), flush=True)
 t0 = time.time()
 status = ""
 while time.time() - t0 < timeout * 60:
