@@ -1,0 +1,33 @@
+{
+ "n": 195,
+ "overall": 0.2137,
+ "figures_all_correct": 0.1897,
+ "figure_items": 195,
+ "written_mean": null,
+ "citation_rate": 0.0331,
+ "by_category": {
+  "apply": 0.0,
+  "calc": 0.2226,
+  "fact": 0.1869,
+  "year": 0.1667
+ },
+ "by_domain": {
+  "behaviour": 0.2,
+  "capital allowances": 0.5833,
+  "company": 0.1282,
+  "cross-border": 1.0,
+  "deals": 0.0,
+  "investment": 0.4444,
+  "mining": 0.0,
+  "non-profit": 0.5,
+  "personal": 0.12,
+  "pharma": 0.0,
+  "private capital": 0.0,
+  "retirement": 0.0897,
+  "trust": 0.1875,
+  "vat": 0.6
+ },
+ "tool_use_rate": 0.0,
+ "calc_use_on_figure_items": 0.0,
+ "judge_model": "gemini-3.1-flash-lite / gemini-3.1-flash-lite-preview (split by question)"
+}
