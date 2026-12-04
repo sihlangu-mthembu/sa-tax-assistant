@@ -27,7 +27,7 @@ def generate(messages: list[dict], temperature: float = 0.0, max_tokens: int = 1
     body = {"contents": contents, "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens}}
     if sys_text:
         body["systemInstruction"] = {"parts": [{"text": sys_text}]}
-    if json_mode:
+    if json_mode and mname.startswith("gemini"):
         body["generationConfig"]["responseMimeType"] = "application/json"
     key = hashlib.sha256(json.dumps([mname, body], sort_keys=True).encode()).hexdigest()
     CACHE.mkdir(parents=True, exist_ok=True)
