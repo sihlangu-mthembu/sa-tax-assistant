@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q requests beautifulsoup4 pypdf kaggle rank_bm25 numpy
+      - run: pip install -q requests beautifulsoup4 pypdf kaggle six rank_bm25 numpy
       - name: Download official sources
         if: inputs.refresh_sources == 'yes'
         run: python sources/download.py

@@ -28,7 +28,7 @@ SOURCES = [
     ("sars-companies-trusts-sbc", "SARS companies, trusts and SBCs", "https://www.sars.gov.za/tax-rates/income-tax/companies-trusts-and-small-business-corporations-sbc/"),
     ("sars-cgt", "SARS capital gains tax rates", "https://www.sars.gov.za/tax-rates/income-tax/capital-gains-tax-cgt/"),
     ("sars-other-taxes", "SARS other taxes", "https://www.sars.gov.za/tax-rates/other-taxes/"),
-    ("sars-turnover-tax", "SARS turnover tax", "https://www.sars.gov.za/types-of-tax/turnover-tax/"),
+    ("sars-turnover-tax", "SARS turnover tax rates", "https://www.sars.gov.za/tax-rates/turnover-tax/"),
     ("sars-lump-sums", "SARS retirement lump sum benefits", "https://www.sars.gov.za/tax-rates/income-tax/retirement-lump-sum-benefits/"),
     ("sars-tfsa", "SARS tax-free investments", "https://www.sars.gov.za/individuals/tax-free-investments/"),
     ("sars-two-pot", "SARS two-pot tax directives", "https://www.sars.gov.za/latest-news/tax-directives-enhancements-and-tax-implications-of-the-two-pot-retirement-system/"),
@@ -39,8 +39,11 @@ SOURCES = [
     ("sars-vcc-guide", "SARS guide on venture capital companies", "https://www.sars.gov.za/lapd-it-g30-guide-on-venture-capital-companies"),
     ("sars-in24-pbo", "SARS Interpretation Note 24 (PBO partial taxation)", "https://www.sars.gov.za/legal-intr-in-24-public-benefit-organisations-partial-taxation"),
     ("treasury-8e-withdrawal", "National Treasury statement on s8E (3 Sept 2025)", "https://www.treasury.gov.za/comm_media/press/2025/2025090301%20Media%20statement%20-%20Hybrid%20Equity%20Instrument.pdf"),
-    ("royalty-act", "Mineral and Petroleum Resources Royalty Act 28 of 2008", "https://lawlibrary.org.za/akn/za/act/2008/28/eng@2024-12-24"),
-    ("income-tax-act", "Income Tax Act 58 of 1962", "https://lawlibrary.org.za/akn/za/act/1962/58/eng"),
+    ("royalty-act", "Mineral and Petroleum Resources Royalty Act 28 of 2008", "https://www.treasury.gov.za/Legislation/acts/2008/Royalty%20%20Act%20%2028%20of%20%202008.pdf"),
+    ("sars-lump-sum-guide", "SARS guide on the tax payable on lump sum benefits", "https://www.sars.gov.za/lapd-it-g03-guide-on-the-calculation-of-the-tax-payable-on-lump-sum-benefits"),
+    ("sars-abc-cgt-individuals", "SARS ABC of CGT for individuals", "https://www.sars.gov.za/legal-pub-guide-cgt02-abc-guide-on-cgt-for-individuals"),
+    ("sars-abc-cgt-companies", "SARS ABC of CGT for companies", "https://www.sars.gov.za/legal-pub-guide-cgt03-abc-guide-on-cgt-for-companies"),
+    ("sars-pbo-guide", "SARS tax exemption guide for PBOs", "https://www.sars.gov.za/legal-pub-guide-it26-tax-exemption-guide-for-public-benefit-organisations-in-south-africa"),
 ]
 
 
