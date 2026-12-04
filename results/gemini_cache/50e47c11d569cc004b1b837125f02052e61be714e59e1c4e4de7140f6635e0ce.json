@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"s23m_limit\", \"args\": {\"adjusted_taxable_income\": 8000000.0, \"interest_received\": 500000.0, \"other_interest_incurred\": 0.0}}</tool>"}

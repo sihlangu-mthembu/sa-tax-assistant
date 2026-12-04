@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"vat_in_inclusive_price\", \"args\": {\"price_incl\": 1150.0}}</tool>"}

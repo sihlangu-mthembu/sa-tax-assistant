@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"normal_tax\", \"args\": {\"taxable_income\": 828000, \"age\": 58, \"medical_credits\": 12072}}</tool>"}

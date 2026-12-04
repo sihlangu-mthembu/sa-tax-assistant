@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"trust_tax\", \"args\": {\"taxable_income\": 100000, \"special\": false}}</tool>"}

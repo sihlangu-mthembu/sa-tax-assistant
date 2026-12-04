@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"medical_scheme_credit\", \"args\": {\"members\": 2, \"months\": 7}}</tool>"}

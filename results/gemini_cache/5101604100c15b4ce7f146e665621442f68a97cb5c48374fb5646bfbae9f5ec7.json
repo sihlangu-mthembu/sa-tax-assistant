@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"securities_transfer_tax\", \"args\": {\"consideration\": 2000000.0, \"market_value\": 2400000.0}}</tool>"}

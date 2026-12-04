@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"s18a_deduction\", \"args\": {\"donations\": 20000.0, \"taxable_income_before\": 400000.0}}</tool>"}

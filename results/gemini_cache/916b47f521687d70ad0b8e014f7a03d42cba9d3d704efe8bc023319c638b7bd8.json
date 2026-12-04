@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"retirement_deduction\", \"args\": {\"contributions\": 380000.0, \"remuneration\": 2500000.0, \"taxable_income_before\": 2500000.0}}</tool>"}

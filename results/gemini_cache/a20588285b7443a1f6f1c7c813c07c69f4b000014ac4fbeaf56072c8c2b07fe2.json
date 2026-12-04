@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"withholding_tax\", \"args\": {\"amount\": 800000.0, \"kind\": \"dividends\", \"treaty_rate\": 0.05}}</tool>"}

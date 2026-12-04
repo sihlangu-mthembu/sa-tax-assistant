@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"savings_withdrawal_tax\", \"args\": {\"withdrawal\": 20000.0, \"other_taxable_income\": 650000.0, \"age\": 46}}</tool>"}

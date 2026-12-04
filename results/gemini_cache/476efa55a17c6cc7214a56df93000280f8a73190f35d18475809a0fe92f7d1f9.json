@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"gmt_top_up\", \"args\": {\"jurisdiction_etr\": 0.16, \"excess_profit\": 80000000.0}}</tool>"}

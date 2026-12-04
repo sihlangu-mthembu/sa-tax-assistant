@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"taxable_gain\", \"args\": {\"net_gain\": 250000.0, \"person\": \"individual\", \"death_year\": false}}</tool>"}

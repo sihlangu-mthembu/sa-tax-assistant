@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"royalty_rate\", \"args\": {\"ebit\": 50000000.0, \"gross_sales\": 2000000000.0, \"refined\": true}}</tool>"}

@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"pbo_taxable_trading\", \"args\": {\"other_trading_receipts\": 1500000.0, \"total_receipts\": 20000000.0}}</tool>"}

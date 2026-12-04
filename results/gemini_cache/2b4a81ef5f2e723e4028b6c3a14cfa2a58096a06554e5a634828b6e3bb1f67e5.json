@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"additional_medical_credit\", \"args\": {\"age\": 33, \"disabled\": false, \"contributions\": 30000.0, \"out_of_pocket\": 10000.0, \"scheme_credit\": 0.0, \"taxable_income\": 600000.0}}</tool>"}

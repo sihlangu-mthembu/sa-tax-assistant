@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"is_hybrid_equity_by_redemption\", \"args\": {\"years_to_compulsory_redemption\": 5.0}}</tool>"}
