@@ -16,6 +16,12 @@ and to their clients across industries, not only to individual taxpayers.
 
 - **Individuals:** tax tables, rebates, thresholds, medical credits, retirement contributions, lump sums and
   two-pot withdrawals, allowances, donations deduction, provisional tax.
+- **Retirement funds and two-pot:** pension, provident, retirement annuity and preservation funds;
+  contribution deductions and carried-forward non-deducted contributions; the three components (vested,
+  savings, retirement), seed capital and savings withdrawals; retirement, withdrawal and severance lump sums,
+  including aggregation with earlier lump sums; annuitisation and the de minimis; living and life annuities;
+  emigration and the three-year rule; provident members aged 55 on 1 March 2021; transfers between funds;
+  death and divorce benefits.
 - **Investments:** interest, dividends and dividends tax, foreign dividends, capital gains, tax-free savings.
 - **Trusts:** the 45% rate, special trusts, conduit principle (s25B), attribution rules (s7), CGT for trusts.
 - **Companies:** 27% rate, small business corporations, turnover tax, assessed losses (80% rule), CGT,
@@ -84,11 +90,12 @@ opinions. Every answer says it is not tax advice; Tier 2 and 3 answers say when 
 
 ## Evaluation (written before any training)
 
-- **Test set:** about 380 questions, roughly:
+- **Test set:** about 400 questions, roughly:
 
   | Area | Questions |
   |---|---|
-  | Individuals | 80 |
+  | Individuals | 70 |
+  | Retirement funds and two-pot | 35 |
   | Investments | 25 |
   | Trusts | 20 |
   | Companies, VAT basics, donations and estates | 35 |
@@ -98,7 +105,7 @@ opinions. Every answer says it is not tax advice; Tier 2 and 3 answers say when 
   | Behaviour: uncertainty, refusal, wrong year, proposed law | 35 |
 
   Written and checked by hand from the official sources, then frozen and committed before any training data
-  is generated. A 64-question sample is in `eval/sample_v0.jsonl`.
+  is generated. A 72-question sample is in `eval/sample_v0.jsonl`.
 - **Categories:** facts; calculations; applying a rule; adviser briefs (list the issues for a client situation);
   uncertainty; refusal and scope; wrong-year traps; proposed versus enacted law.
 - **Scoring:**

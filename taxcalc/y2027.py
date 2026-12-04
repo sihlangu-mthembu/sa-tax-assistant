@@ -251,3 +251,37 @@ def is_hybrid_equity_by_redemption(years_to_compulsory_redemption: float) -> boo
     """Simplified s8E test: a share redeemable (or puttable) within three years is a hybrid equity instrument,
     so its dividends are taxed as income. The full section has further limbs."""
     return years_to_compulsory_redemption <= HYBRID_EQUITY_YEARS
+
+
+# ---------------------------------------------------------------- retirement funds and two-pot
+SEED_PCT, SEED_CAP = 0.10, 30_000          # once-off, from the vested component at 31 August 2024
+SAVINGS_MIN_WITHDRAWAL = 2_000             # one savings withdrawal per fund per tax year
+ANNUITISATION_DE_MINIMIS = 360_000         # from 1 March 2026 (was R247 500); cumulative across the retirement
+                                           # component and the non-vested part of the vested component
+LIVING_ANNUITY_COMMUTE = 150_000           # from 1 March 2026 (was R125 000); per insurer or fund
+LIVING_ANNUITY_DRAWDOWN = (0.025, 0.175)   # annual income between 2.5% and 17.5% of the capital
+
+
+def seed_capital(vested_value_31_aug_2024: float) -> float:
+    return min(SEED_PCT * vested_value_31_aug_2024, SEED_CAP)
+
+
+def savings_withdrawal_tax(withdrawal: float, other_taxable_income: float, age: int) -> float:
+    """Two-pot savings withdrawal benefit: added to taxable income and taxed at marginal rates
+    (the extra tax it causes), not on the lump sum tables."""
+    if withdrawal < SAVINGS_MIN_WITHDRAWAL:
+        raise ValueError("the minimum savings withdrawal is R2 000")
+    return normal_tax(other_taxable_income + withdrawal, age) - normal_tax(other_taxable_income, age)
+
+
+def retirement_lump_tax_cumulative(amount: float, earlier_lumps: float = 0.0,
+                                   disallowed_contributions: float = 0.0) -> float:
+    """Retirement or severance lump sum on the retirement table, aggregated with earlier lump sums (from
+    retirement since 1 October 2007, withdrawals since 1 March 2009, severance since 1 March 2011):
+    tax on (earlier + this) minus tax on earlier. Contributions never deducted reduce this lump sum first."""
+    taxable = max(0.0, amount - disallowed_contributions)
+    return _table(earlier_lumps + taxable, RETIREMENT_LUMP) - _table(earlier_lumps, RETIREMENT_LUMP)
+
+
+def may_commute_in_full(retirement_interest: float) -> bool:
+    return retirement_interest <= ANNUITISATION_DE_MINIMIS

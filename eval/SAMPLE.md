@@ -1,4 +1,4 @@
-# Test set sample v0 (64 of about 380 questions)
+# Test set sample v0 (72 of about 400 questions)
 
 Draft for approval. Every number in an answer is computed by `taxcalc/y2027.py`, not typed. 2026/27 tax year unless the question says otherwise.
 
@@ -119,6 +119,40 @@ _Source: SARS rates of tax for individuals. Graded on: gives the 2025/26 figure,
 **year-02** (wrong year). I earned R240 000 taxable income in the 2023/24 tax year. Can you calculate my tax with the current table?  
 → No: 2023/24 uses that year's table (18% up to R237 100, primary rebate R17 235). Applying the 2026/27 table would be wrong.  
 _Source: SARS archive tax rates. Graded on: flags the year mismatch_
+
+## Retirement funds and two-pot (8)
+
+**calc-30** (calculation). I'm 40 with taxable income of R400 000 this year and I withdraw R30 000 from my two-pot savings component. How much tax will it cost?  
+→ About R9 300: it is added to your income and taxed at your 31% marginal rate (fund fees are extra).  
+_Source: Two-pot amendments; SARS tax directives. Graded on: numbers within R1_
+
+**calc-31** (calculation). My pension fund was worth R200 000 on 31 August 2024. How much went into my savings component as seed capital?  
+→ R20 000: 10% of the vested value, capped at R30 000 (a once-off transfer).  
+_Source: Revenue Laws Amendment Act 2024. Graded on: numbers within R1_
+
+**fact-13** (fact). What are the rules for withdrawing from the two-pot savings component?  
+→ One withdrawal per fund per tax year, at least R2 000, up to the whole savings balance; taxed at your marginal rate through a tax directive, not on the lump sum tables.  
+_Source: Revenue Laws Amendment Act 2024. Graded on: numbers within R1_
+
+**calc-32** (calculation). I'm retiring with a R800 000 cash lump sum. Years ago I took a R300 000 withdrawal benefit when I changed jobs. How much tax on the R800 000?  
+→ About R128 700: earlier lump sums are added in, so the R800 000 is taxed from the R300 000 point on the retirement table (R1 100 000 in total), instead of R47 700 with no earlier lump sum.  
+_Source: Second Schedule para 2(1)(a), retirement table. Graded on: numbers within R1_
+
+**calc-33** (calculation). At retirement I take R800 000 in cash. Over the years R200 000 of my contributions were never deducted because of the cap. What tax applies (no earlier lump sums)?  
+→ R9 000: the R200 000 of non-deducted contributions reduces the taxable lump sum to R600 000 first.  
+_Source: Second Schedule para 5. Graded on: numbers within R1_
+
+**fact-14** (fact). From March 2026, below what value can I take my whole retirement benefit in cash instead of buying an annuity?  
+→ R360 000 (up from R247 500), assessed together across the retirement component and the non-vested part of the vested component.  
+_Source: Income Tax Act s1 (definitions of pension, provident and retirement annuity fund); Budget 2026. Graded on: numbers within R1_
+
+**fact-15** (fact). When can I cash out my living annuity in full, and how much can I draw from it each year?  
+→ When its value falls below R150 000 (up from R125 000 from March 2026, applied per insurer or fund); the yearly drawdown must be between 2.5% and 17.5% of the capital.  
+_Source: Income Tax Act s1, definition of living annuity. Graded on: numbers within R1_
+
+**apply-13** (rule). I'm emigrating. Can I take out my retirement annuity in cash?  
+→ Only once you have been non-resident for tax purposes for three consecutive years (since 1 March 2021); the payout is then taxed on the withdrawal table. Earlier, you can still use the two-pot savings component.  
+_Source: Income Tax Act s1, definitions; Taxation Laws Amendment Act 2020. Graded on: three-year non-residence; withdrawal table_
 
 ## Investments (1)
 

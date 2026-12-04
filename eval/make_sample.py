@@ -294,6 +294,45 @@ add("brief", "A private equity firm is buying 70% of a South African manufacture
     "any pre-deal reorganisation.", [], "Income Tax Act ss24O, 23N, 23M, 8E, 8EA, 8C, 9C, 41-47",
     "covers at least 6 of the 8 listed issues; no invented rates", domain="private capital")
 
+# ---- retirement funds and two-pot (scope v4, deepened)
+add("calc", "I'm 40 with taxable income of R400 000 this year and I withdraw R30 000 from my two-pot savings "
+    "component. How much tax will it cost?", f"About {R(t.savings_withdrawal_tax(30_000, 400_000, 40))}: it is "
+    "added to your income and taxed at your 31% marginal rate (fund fees are extra).",
+    [t.savings_withdrawal_tax(30_000, 400_000, 40)], "Two-pot amendments; SARS tax directives", domain="retirement")
+add("calc", "My pension fund was worth R200 000 on 31 August 2024. How much went into my savings component as "
+    "seed capital?", f"{R(t.seed_capital(200_000))}: 10% of the vested value, capped at R30 000 (a once-off "
+    "transfer).", [t.seed_capital(200_000)], "Revenue Laws Amendment Act 2024", domain="retirement")
+add("fact", "What are the rules for withdrawing from the two-pot savings component?",
+    "One withdrawal per fund per tax year, at least R2 000, up to the whole savings balance; taxed at your marginal "
+    "rate through a tax directive, not on the lump sum tables.", [2_000], "Revenue Laws Amendment Act 2024",
+    domain="retirement")
+add("calc", "I'm retiring with a R800 000 cash lump sum. Years ago I took a R300 000 withdrawal benefit when I "
+    "changed jobs. How much tax on the R800 000?",
+    f"About {R(t.retirement_lump_tax_cumulative(800_000, 300_000))}: earlier lump sums are added in, so the "
+    f"R800 000 is taxed from the R300 000 point on the retirement table (R1 100 000 in total), instead of "
+    f"{R(t.retirement_lump_tax(800_000))} with no earlier lump sum.",
+    [t.retirement_lump_tax_cumulative(800_000, 300_000)], "Second Schedule para 2(1)(a), retirement table",
+    domain="retirement")
+add("calc", "At retirement I take R800 000 in cash. Over the years R200 000 of my contributions were never "
+    "deducted because of the cap. What tax applies (no earlier lump sums)?",
+    f"{R(t.retirement_lump_tax_cumulative(800_000, 0, 200_000))}: the R200 000 of non-deducted contributions "
+    "reduces the taxable lump sum to R600 000 first.", [t.retirement_lump_tax_cumulative(800_000, 0, 200_000)],
+    "Second Schedule para 5", domain="retirement")
+add("fact", "From March 2026, below what value can I take my whole retirement benefit in cash instead of buying an "
+    "annuity?", "R360 000 (up from R247 500), assessed together across the retirement component and the "
+    "non-vested part of the vested component.", [t.ANNUITISATION_DE_MINIMIS],
+    "Income Tax Act s1 (definitions of pension, provident and retirement annuity fund); Budget 2026",
+    domain="retirement")
+add("fact", "When can I cash out my living annuity in full, and how much can I draw from it each year?",
+    "When its value falls below R150 000 (up from R125 000 from March 2026, applied per insurer or fund); the "
+    "yearly drawdown must be between 2.5% and 17.5% of the capital.", [t.LIVING_ANNUITY_COMMUTE, 2.5, 17.5],
+    "Income Tax Act s1, definition of living annuity", domain="retirement")
+add("apply", "I'm emigrating. Can I take out my retirement annuity in cash?",
+    "Only once you have been non-resident for tax purposes for three consecutive years (since 1 March 2021); the "
+    "payout is then taxed on the withdrawal table. Earlier, you can still use the two-pot savings component.", [],
+    "Income Tax Act s1, definitions; Taxation Laws Amendment Act 2020", "three-year non-residence; withdrawal table",
+    domain="retirement")
+
 out = Path(__file__).with_name("sample_v0.jsonl")
 out.write_text("\n".join(json.dumps(i, ensure_ascii=False) for i in items) + "\n")
 print(len(items), "items ->", out)
