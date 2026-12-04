@@ -6,6 +6,8 @@ on:
     inputs:
       refresh_sources:
         default: "yes"
+      build_training:
+        default: "no"
 permissions:
   contents: write
 jobs:
@@ -37,6 +39,14 @@ jobs:
           for q in ["primary rebate 2026/27", "two-pot savings withdrawal tax", "mining royalty refined formula"]:
               print(q, "->", [x["id"] for x in s(q, 3)])
           PY
+      - name: Build training data (teacher: Gemini)
+        if: inputs.build_training == 'yes'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_CACHE: results/gemini_cache
+        run: |
+          python train/build_data.py | tee train_stats.txt
+          mkdir -p results && tail -20 train_stats.txt > results/train_data_stats.txt
       - name: Publish the bundle to Kaggle (private)
         run: |
           mkdir -p bundle
@@ -52,7 +62,7 @@ jobs:
           fi
       - name: Commit the source manifest (no document text)
         run: |
-          cp corpus/manifest.json sources/manifest.json 2>/dev/null || exit 0
+          cp corpus/manifest.json sources/manifest.json 2>/dev/null || true
           git config user.name "sa-tax bot"; git config user.email "actions@users.noreply.github.com"
-          git add sources/manifest.json
-          git diff --cached --quiet || { git commit -m "Source manifest"; git push; }
+          git add sources/manifest.json results/gemini_cache results/train_data_stats.txt 2>/dev/null || true
+          git diff --cached --quiet || { git commit -m "Source manifest and teacher cache"; git pull --rebase -q; git push; }

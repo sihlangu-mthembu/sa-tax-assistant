@@ -1,0 +1,3 @@
+{"id": "sihlangumthembu/sa-tax-evalbase", "title": "sa-tax-evalbase", "code_file": "evalbase.py", "language": "python",
+ "kernel_type": "script", "is_private": true, "enable_gpu": true, "enable_internet": true,
+ "dataset_sources": ["sihlangumthembu/sa-tax-bundle"], "competition_sources": [], "kernel_sources": [], "model_sources": []}

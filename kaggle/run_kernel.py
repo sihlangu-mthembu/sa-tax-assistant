@@ -6,6 +6,12 @@ from pathlib import Path
 folder = Path(sys.argv[1]); timeout = int(sys.argv[2]) if len(sys.argv) > 2 else 60
 meta = json.loads((folder / "kernel-metadata.json").read_text())
 kid = meta["id"]
+# Kaggle uploads only the code file, so per-run settings are written into it (CONFIG = {...} line).
+import os
+cfg = os.environ.get("KERNEL_CONFIG", "").strip()
+if cfg:
+    code = folder / meta["code_file"]
+    code.write_text(code.read_text().replace("CONFIG = {}", "CONFIG = " + repr(json.loads(cfg)), 1))
 def sh(args, timeout=120):
     try:
         r = subprocess.run(args, capture_output=True, text=True, timeout=timeout)

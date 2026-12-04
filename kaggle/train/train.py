@@ -1,0 +1,153 @@
+"""Kaggle kernel: QLoRA fine-tune on train/sft.jsonl (loss on assistant turns only), then evaluate the
+fine-tuned model with tools on the frozen test set. Outputs: /kaggle/working/adapter, <tag>__tools.jsonl, log."""
+CONFIG = {}
+import glob, json, math, os, subprocess, sys, time, zipfile
+from pathlib import Path
+
+MODEL = CONFIG.get("model", "Qwen/Qwen3-4B-Instruct-2507")
+EPOCHS = CONFIG.get("epochs", 2)
+LR = CONFIG.get("lr", 2e-4)
+MAXLEN = CONFIG.get("max_len", 4096)
+TAG = CONFIG.get("tag", MODEL.split("/")[-1] + "-sa-tax")
+OUT = Path("/kaggle/working")
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "rank_bm25", "transformers>=4.56", "accelerate",
+                "peft>=0.13", "bitsandbytes>=0.45"], check=False)
+
+
+def find_bundle() -> Path:
+    for root in glob.glob("/kaggle/input/**/harness", recursive=True):
+        return Path(root).parent
+    dest = Path("/kaggle/working/bundle")
+    for z in glob.glob("/kaggle/input/**/*.zip", recursive=True):
+        with zipfile.ZipFile(z) as f:
+            f.extractall(dest / Path(z).stem)
+    for root in glob.glob(str(dest) + "/**/harness", recursive=True):
+        return Path(root).parent
+    raise SystemExit("bundle not found")
+
+
+B = find_bundle()
+sys.path.insert(0, str(B))
+import torch  # noqa: E402
+from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training  # noqa: E402
+from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, Trainer,  # noqa: E402
+                          TrainingArguments)
+
+tok = AutoTokenizer.from_pretrained(MODEL)
+if tok.pad_token is None:
+    tok.pad_token = tok.eos_token
+
+
+def render(msgs, gen=False):
+    return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=gen, enable_thinking=False)
+
+
+def encode(conv):
+    """Token ids for the whole conversation; labels only on assistant replies."""
+    ids, labels = [], []
+    prev = ""
+    for k, m in enumerate(conv):
+        if m["role"] != "assistant":
+            continue
+        prefix = render(conv[:k], gen=True)
+        full = render(conv[:k + 1])
+        p_ids = tok(prefix, add_special_tokens=False)["input_ids"]
+        f_ids = tok(full, add_special_tokens=False)["input_ids"]
+        if not ids:
+            ids, labels = list(p_ids), [-100] * len(p_ids)
+        else:
+            ext = p_ids[len(ids):]
+            ids += ext
+            labels += [-100] * len(ext)
+        ext = f_ids[len(ids):]
+        ids += ext
+        labels += ext
+    return ids[:MAXLEN], labels[:MAXLEN]
+
+
+rows = [json.loads(l) for l in (B / "train" / "sft.jsonl").read_text().splitlines() if l.strip()]
+data = []
+for r in rows:
+    i, l = encode(r["messages"])
+    if any(x != -100 for x in l):
+        data.append({"input_ids": i, "labels": l})
+print("examples", len(data), "mean tokens", sum(len(d["input_ids"]) for d in data) / len(data))
+
+
+class DS(torch.utils.data.Dataset):
+    def __len__(self):
+        return len(data)
+
+    def __getitem__(self, i):
+        return data[i]
+
+
+def collate(batch):
+    n = max(len(b["input_ids"]) for b in batch)
+    ids = torch.full((len(batch), n), tok.pad_token_id)
+    lab = torch.full((len(batch), n), -100)
+    att = torch.zeros((len(batch), n), dtype=torch.long)
+    for j, b in enumerate(batch):
+        L = len(b["input_ids"])
+        ids[j, :L] = torch.tensor(b["input_ids"])
+        lab[j, :L] = torch.tensor(b["labels"])
+        att[j, :L] = 1
+    return {"input_ids": ids, "labels": lab, "attention_mask": att}
+
+
+bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16,
+                         bnb_4bit_use_double_quant=True)
+model = AutoModelForCausalLM.from_pretrained(MODEL, quantization_config=bnb, device_map={"": 0},
+                                             torch_dtype=torch.float16)
+model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, task_type="CAUSAL_LM",
+                                         target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj",
+                                                         "up_proj", "down_proj"]))
+model.print_trainable_parameters()
+args = TrainingArguments(output_dir="/kaggle/working/ckpt", per_device_train_batch_size=1,
+                         gradient_accumulation_steps=8, num_train_epochs=EPOCHS, learning_rate=LR,
+                         lr_scheduler_type="cosine", warmup_ratio=0.03, logging_steps=10, save_strategy="no",
+                         fp16=True, gradient_checkpointing=True, report_to=[], group_by_length=True,
+                         optim="paged_adamw_8bit", seed=7)
+t0 = time.time()
+trainer = Trainer(model=model, args=args, train_dataset=DS(), data_collator=collate)
+trainer.train()
+print("training minutes", round((time.time() - t0) / 60, 1))
+model.save_pretrained(OUT / "adapter")
+tok.save_pretrained(OUT / "adapter")
+json.dump({"model": MODEL, "epochs": EPOCHS, "lr": LR, "examples": len(data), "log": trainer.state.log_history},
+          open(OUT / "train_log.json", "w"), indent=1)
+del model, trainer
+torch.cuda.empty_cache()
+
+# ---- evaluate the fine-tuned model with tools (same settings as the baseline run)
+from harness import agent  # noqa: E402
+from harness.retrieval import Search  # noqa: E402
+from peft import PeftModel  # noqa: E402
+
+tok.padding_side = "left"
+base = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.float16, device_map="auto")
+ft = PeftModel.from_pretrained(base, str(OUT / "adapter")).merge_and_unload()
+ft.eval()
+tests = [json.loads(l) for l in (B / "eval" / "testset_v1.jsonl").read_text().splitlines() if l.strip()]
+search = Search()
+
+
+def generate_batch(convs, bs=CONFIG.get("batch_size", 4), max_new=700):
+    outs = []
+    for i in range(0, len(convs), bs):
+        texts = [render(c, gen=True) for c in convs[i:i + bs]]
+        enc = tok(texts, return_tensors="pt", padding=True, truncation=True, max_length=7000).to(ft.device)
+        with torch.no_grad():
+            g = ft.generate(**enc, max_new_tokens=max_new, do_sample=False, temperature=None, top_p=None, top_k=None,
+                            stop_strings=["</tool>", "</answer>"], tokenizer=tok, pad_token_id=tok.pad_token_id)
+        outs += [tok.decode(r, skip_special_tokens=True).strip() for r in g[:, enc["input_ids"].shape[1]:]]
+    return outs
+
+
+t0 = time.time()
+res = agent.run_batch([x["question"] for x in tests], generate_batch, search, with_tools=True)
+with (OUT / f"{TAG}__tools.jsonl").open("w") as f:
+    for x, r in zip(tests, res):
+        f.write(json.dumps({"id": x["id"], "answer": r["answer"], "tool_calls": r["tool_calls"]}) + "\n")
+print("eval minutes", round((time.time() - t0) / 60, 1), "sample:", res[0]["answer"][:300])

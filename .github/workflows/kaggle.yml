@@ -7,6 +7,9 @@ on:
         required: true
       timeout_minutes:
         default: "60"
+      config:
+        description: "JSON written into the kernel's CONFIG = {} line"
+        default: "{}"
 permissions:
   contents: write
 jobs:
@@ -15,13 +18,41 @@ jobs:
     timeout-minutes: 360
     env:
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q -U kaggle six
       - run: python -u kaggle/run_kernel.py kaggle/${{ inputs.kernel }} ${{ inputs.timeout_minutes }}
+        env:
+          KERNEL_CONFIG: ${{ inputs.config }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: kernel-output-${{ inputs.kernel }}
           path: kernel_output
           retention-days: 30
+      - name: Keep generations in the repo (runs/)
+        if: always()
+        run: |
+          mkdir -p runs
+          find kernel_output -name "*__*.jsonl" -exec cp {} runs/ \; || true
+          find kernel_output -name "train_log.json" -exec cp {} runs/ \; || true
+          git config user.name "sa-tax bot"; git config user.email "actions@users.noreply.github.com"
+          git add runs || true
+          git diff --cached --quiet || { git commit -m "Kernel outputs: ${{ inputs.kernel }}"; git pull --rebase -q; git push; }
+      - name: Upload the adapter to Hugging Face
+        if: inputs.kernel == 'train'
+        run: |
+          pip install -q huggingface_hub
+          python - <<'PY'
+          import glob, json, os
+          from huggingface_hub import HfApi
+          ad = glob.glob("kernel_output/**/adapter", recursive=True)
+          if not ad:
+              raise SystemExit("no adapter in kernel output")
+          api = HfApi()
+          repo = "EmperiusG/sa-tax-assistant-lora"
+          api.create_repo(repo, exist_ok=True, private=True)
+          api.upload_folder(folder_path=ad[0], repo_id=repo, commit_message="Adapter from Kaggle training run")
+          print("uploaded to", repo)
+          PY
