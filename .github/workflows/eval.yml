@@ -6,7 +6,7 @@ on:
     inputs:
       task:
         type: choice
-        options: [score, gemini, smoke]
+        options: [score, gemini, smoke, diag]
       files:
         description: "score only: space-separated runs/*.jsonl"
         default: ""
@@ -31,10 +31,26 @@ jobs:
           kaggle datasets download sihlangumthembu/sa-tax-bundle -p /tmp/b --unzip
           mkdir -p corpus && find /tmp/b -name "official.jsonl" -exec cp {} corpus/ \; ; ls -la corpus
           find /tmp/b -name "*.zip" | head
+      - name: Gemini diagnostics (models and quota)
+        if: inputs.task == 'diag'
+        run: |
+          python - <<'PY'
+          import os, requests
+          h = {"x-goog-api-key": os.environ["GEMINI_API_KEY"]}
+          ms = requests.get("https://generativelanguage.googleapis.com/v1beta/models", headers=h, params={"pageSize": 200}).json()
+          names = [m["name"] for m in ms.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
+          print(names)
+          for m in [n for n in names if "flash" in n and not any(x in n for x in ("image", "tts", "live", "audio"))][:12]:
+              r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/{m}:generateContent", headers=h,
+                                json={"contents": [{"parts": [{"text": "Say OK"}]}]}, timeout=60)
+              print(m, r.status_code, r.text[:160].replace("\n", " "))
+          PY
+          exit 0
       - name: Gemini ceiling run
         if: inputs.task == 'gemini'
         run: python eval/run_gemini.py
       - name: Score
+        if: inputs.task != 'diag'
         run: |
           FILES="${{ inputs.files }}"
           if [ "${{ inputs.task }}" = "gemini" ]; then FILES=$(ls runs/gemini-*__tools.jsonl); fi

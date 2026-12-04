@@ -76,6 +76,12 @@ if torch.cuda.device_count() > 1 and CONFIG.get("two_gpus", True) and not CONFIG
         m2 = PeftModel.from_pretrained(m2, ADAPTER)
     MODELS.append(m2.eval())
 print("model copies", len(MODELS))
+# warm up each copy once, one at a time (lazy kernels must not initialise concurrently)
+for _m in MODELS:
+    _e = tok(["Hello"], return_tensors="pt").to(_m.device)
+    with torch.no_grad():
+        _m.generate(**_e, max_new_tokens=4, do_sample=False, pad_token_id=tok.pad_token_id)
+print("warm-up done")
 
 
 def _gen_chunk(args):

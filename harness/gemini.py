@@ -45,6 +45,9 @@ def generate(messages: list[dict], temperature: float = 0.0, max_tokens: int = 1
             time.sleep(min(120, 10 * 2 ** attempt))
             continue
         if r.status_code == 429 or r.status_code >= 500:
+            print(f"Gemini {r.status_code}: {r.text[:400]}", flush=True)
+            if r.status_code == 429 and "PerDay" in r.text:
+                raise RuntimeError("Gemini daily quota exhausted for " + model_name())
             time.sleep(min(300, 15 * 2 ** attempt))
             continue
         r.raise_for_status()

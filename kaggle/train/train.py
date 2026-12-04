@@ -130,6 +130,10 @@ MODELS = []
 for dev in range(min(2, torch.cuda.device_count())):
     base = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float16, device_map={"": dev})
     MODELS.append(PeftModel.from_pretrained(base, str(OUT / "adapter")).merge_and_unload().eval())
+for _m in MODELS:   # warm up one at a time before running copies in parallel threads
+    _e = tok(["Hello"], return_tensors="pt").to(_m.device)
+    with torch.no_grad():
+        _m.generate(**_e, max_new_tokens=4, do_sample=False, pad_token_id=tok.pad_token_id)
 tests = [json.loads(l) for l in (B / "eval" / "testset_v1.jsonl").read_text().splitlines() if l.strip()]
 search = Search()
 from concurrent.futures import ThreadPoolExecutor  # noqa: E402
