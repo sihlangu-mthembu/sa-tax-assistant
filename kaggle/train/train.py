@@ -116,8 +116,25 @@ if "warmup_ratio" not in _ok:  # transformers 5 dropped warmup_ratio: same 3% wa
     _want.pop("warmup_ratio"); _want["warmup_steps"] = max(1, round(0.03 * _steps))
 print("TrainingArguments dropped (not supported by this version):", [k for k in _want if k not in _ok], flush=True)
 args = TrainingArguments(**{k: v for k, v in _want.items() if k in _ok})
+
+
+class SlicedLossTrainer(Trainer):
+    """Computes logits only at positions that have a label (the assistant's turns).
+    Qwen3.5's vocabulary is ~248k tokens, so full-sequence logits for a 2-4k token conversation
+    need 4+ GB and run a T4 out of memory; the prompt and tool results never need logits."""
+
+    def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+        labels = inputs.pop("labels")
+        assert labels.shape[0] == 1, "per_device_train_batch_size must be 1"
+        pos = (labels[0, 1:] != -100).nonzero(as_tuple=True)[0]  # predict token pos+1 from position pos
+        out = model(input_ids=inputs["input_ids"], attention_mask=inputs["attention_mask"], logits_to_keep=pos)
+        logits = out.logits[0].float()
+        loss = torch.nn.functional.cross_entropy(logits, labels[0, pos + 1])
+        return (loss, out) if return_outputs else loss
+
+
 t0 = time.time()
-trainer = Trainer(model=model, args=args, train_dataset=DS(), data_collator=collate)
+trainer = SlicedLossTrainer(model=model, args=args, train_dataset=DS(), data_collator=collate)
 trainer.train()
 print("training minutes", round((time.time() - t0) / 60, 1))
 model.save_pretrained(OUT / "adapter")
