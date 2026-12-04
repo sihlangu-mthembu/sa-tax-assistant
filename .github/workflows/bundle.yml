@@ -39,7 +39,7 @@ jobs:
           for q in ["primary rebate 2026/27", "two-pot savings withdrawal tax", "mining royalty refined formula"]:
               print(q, "->", [x["id"] for x in s(q, 3)])
           PY
-      - name: Build training data (teacher: Gemini)
+      - name: "Build training data (teacher: Gemini)"
         if: inputs.build_training == 'yes'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
