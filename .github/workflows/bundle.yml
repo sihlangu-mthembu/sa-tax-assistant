@@ -65,4 +65,4 @@ jobs:
           cp corpus/manifest.json sources/manifest.json 2>/dev/null || true
           git config user.name "sa-tax bot"; git config user.email "actions@users.noreply.github.com"
           git add sources/manifest.json results/gemini_cache results/train_data_stats.txt 2>/dev/null || true
-          git diff --cached --quiet || { git commit -m "Source manifest and teacher cache"; git pull --rebase -q; git push; }
+          git diff --cached --quiet || { git commit -m "Source manifest and teacher cache"; git pull --rebase --autostash -q; git push; }

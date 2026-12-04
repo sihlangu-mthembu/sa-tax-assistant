@@ -43,7 +43,7 @@ jobs:
           find kernel_output -name "train_log.json" -exec cp {} runs/ \; || true
           git config user.name "sa-tax bot"; git config user.email "actions@users.noreply.github.com"
           git add runs || true
-          git diff --cached --quiet || { git commit -m "Kernel outputs: ${{ inputs.kernel }}"; git pull --rebase -q; git push; }
+          git diff --cached --quiet || { git commit -m "Kernel outputs: ${{ inputs.kernel }}"; git pull --rebase --autostash -q; git push; }
       - name: Upload the adapter to Hugging Face
         if: inputs.kernel == 'train'
         run: |
