@@ -61,7 +61,12 @@ def execute(call_text: str, search) -> str:
     return json.dumps({"error": "unknown tool"})
 
 
+THINK_RE = re.compile(r"<think>.*?(</think>|$)", re.S)
+LAST_STEP = "\n(This is your last step: reply now with your final <answer>...</answer>.)"
+
+
 def final_answer(text: str) -> str:
+    text = THINK_RE.sub("", text)
     m = ANSWER_RE.search(text)
     return (m.group(1) if m else TOOL_RE.sub("", text)).strip()
 
@@ -80,11 +85,12 @@ def run_batch(questions: list[str], generate_batch, search=None, with_tools: boo
         replies = generate_batch([convs[i] for i in active])
         for i, reply in zip(active, replies):
             convs[i].append({"role": "assistant", "content": reply})
-            m = TOOL_RE.search(reply)
+            m = TOOL_RE.search(THINK_RE.sub("", reply))
             if with_tools and m and "<answer>" not in reply and step < max_steps - 1:
                 result = execute(m.group(1), search)
                 calls[i].append({"call": m.group(1), "result": result[:2000]})
-                convs[i].append({"role": "user", "content": f"<result>{result}</result>"})
+                note = LAST_STEP if step == max_steps - 2 else ""
+                convs[i].append({"role": "user", "content": f"<result>{result}</result>{note}"})
             else:
                 done[i] = final_answer(reply)
     for i, d in enumerate(done):

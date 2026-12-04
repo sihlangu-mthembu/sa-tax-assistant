@@ -126,23 +126,30 @@ from harness.retrieval import Search  # noqa: E402
 from peft import PeftModel  # noqa: E402
 
 tok.padding_side = "left"
-base = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float16, device_map="auto")
-ft = PeftModel.from_pretrained(base, str(OUT / "adapter")).merge_and_unload()
-ft.eval()
+MODELS = []
+for dev in range(min(2, torch.cuda.device_count())):
+    base = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float16, device_map={"": dev})
+    MODELS.append(PeftModel.from_pretrained(base, str(OUT / "adapter")).merge_and_unload().eval())
 tests = [json.loads(l) for l in (B / "eval" / "testset_v1.jsonl").read_text().splitlines() if l.strip()]
 search = Search()
+from concurrent.futures import ThreadPoolExecutor  # noqa: E402
 
 
-def generate_batch(convs, bs=CONFIG.get("batch_size", 4), max_new=700):
-    outs = []
-    for i in range(0, len(convs), bs):
-        texts = [render(c, gen=True) for c in convs[i:i + bs]]
-        enc = tok(texts, return_tensors="pt", padding=True, truncation=True, max_length=7000).to(ft.device)
-        with torch.no_grad():
-            g = ft.generate(**enc, max_new_tokens=max_new, do_sample=False, temperature=None, top_p=None, top_k=None,
-                            stop_strings=["</tool>", "</answer>"], tokenizer=tok, pad_token_id=tok.pad_token_id)
-        outs += [tok.decode(r, skip_special_tokens=True).strip() for r in g[:, enc["input_ids"].shape[1]:]]
-    return outs
+def _gen_chunk(args):
+    mdl, convs, max_new = args
+    texts = [render(c, gen=True) for c in convs]
+    enc = tok(texts, return_tensors="pt", padding=True, truncation=True, max_length=7000).to(mdl.device)
+    with torch.no_grad():
+        g = mdl.generate(**enc, max_new_tokens=max_new, do_sample=False, temperature=None, top_p=None, top_k=None,
+                         stop_strings=["</tool>", "</answer>"], tokenizer=tok, pad_token_id=tok.pad_token_id)
+    return [tok.decode(r, skip_special_tokens=True).strip() for r in g[:, enc["input_ids"].shape[1]:]]
+
+
+def generate_batch(convs, bs=CONFIG.get("batch_size", 8), max_new=700):
+    chunks = [convs[i:i + bs] for i in range(0, len(convs), bs)]
+    with ThreadPoolExecutor(len(MODELS)) as ex:
+        parts = list(ex.map(_gen_chunk, [(MODELS[k % len(MODELS)], c, max_new) for k, c in enumerate(chunks)]))
+    return [x for p in parts for x in p]
 
 
 t0 = time.time()

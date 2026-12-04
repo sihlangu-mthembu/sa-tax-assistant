@@ -25,11 +25,14 @@ jobs:
       - name: Download official sources
         if: inputs.refresh_sources == 'yes'
         run: python sources/download.py
-      - name: Reuse the last corpus
-        if: inputs.refresh_sources != 'yes'
+      - name: Reuse the last corpus and training data
         run: |
           kaggle datasets download sihlangumthembu/sa-tax-bundle -p /tmp/prev --unzip || true
-          mkdir -p corpus && cp /tmp/prev/corpus/* corpus/ 2>/dev/null || true
+          for z in $(find /tmp/prev -name "*.zip"); do unzip -q -o "$z" -d "${z%.zip}" || true; done
+          mkdir -p corpus train
+          if [ "${{ inputs.refresh_sources }}" != "yes" ]; then f=$(find /tmp/prev -name official.jsonl | head -1); [ -n "$f" ] && cp "$f" corpus/; fi
+          f=$(find /tmp/prev -name sft.jsonl | head -1); [ -n "$f" ] && cp "$f" train/ || true
+          ls -la corpus train
       - name: Check retrieval works
         run: |
           python - <<'PY'
