@@ -1,0 +1,170 @@
+[
+ {
+  "id": "budget-tax-guide-2026",
+  "url": "https://archive.treasury.gov.za/documents/national%20budget/2026/sars/Budget%202026%20Tax%20guide.pdf",
+  "followed_pdf": null,
+  "chars": 22907,
+  "passages": 19
+ },
+ {
+  "id": "budget-review-2026-ch4",
+  "url": "https://archive.treasury.gov.za/documents/National%20Budget/2026/review/Chapter%204.pdf",
+  "followed_pdf": null,
+  "chars": 35707,
+  "passages": 33
+ },
+ {
+  "id": "sars-budget-2026-faq",
+  "url": "https://www.sars.gov.za/about/sars-tax-and-customs-system/budget/budget-2026-frequently-asked-questions/",
+  "followed_pdf": null,
+  "chars": 40301,
+  "passages": 39
+ },
+ {
+  "id": "sars-rates-individuals",
+  "url": "https://www.sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals/",
+  "followed_pdf": null,
+  "chars": 4194,
+  "passages": 4
+ },
+ {
+  "id": "sars-interest-dividends",
+  "url": "https://www.sars.gov.za/tax-rates/income-tax/interest-and-dividends/",
+  "followed_pdf": null,
+  "chars": 3155,
+  "passages": 3
+ },
+ {
+  "id": "sars-companies-trusts-sbc",
+  "url": "https://www.sars.gov.za/tax-rates/income-tax/companies-trusts-and-small-business-corporations-sbc/",
+  "followed_pdf": null,
+  "chars": 4903,
+  "passages": 5
+ },
+ {
+  "id": "sars-cgt",
+  "url": "https://www.sars.gov.za/tax-rates/income-tax/capital-gains-tax-cgt/",
+  "followed_pdf": null,
+  "chars": 2672,
+  "passages": 2
+ },
+ {
+  "id": "sars-other-taxes",
+  "url": "https://www.sars.gov.za/tax-rates/other-taxes/",
+  "followed_pdf": null,
+  "chars": 5491,
+  "passages": 5
+ },
+ {
+  "id": "sars-turnover-tax",
+  "url": "https://www.sars.gov.za/tax-rates/turnover-tax/",
+  "followed_pdf": null,
+  "chars": 3660,
+  "passages": 4
+ },
+ {
+  "id": "sars-lump-sums",
+  "url": "https://www.sars.gov.za/tax-rates/income-tax/retirement-lump-sum-benefits/",
+  "followed_pdf": null,
+  "chars": 6955,
+  "passages": 7
+ },
+ {
+  "id": "sars-tfsa",
+  "url": "https://www.sars.gov.za/individuals/tax-free-investments/",
+  "followed_pdf": null,
+  "chars": 7689,
+  "passages": 8
+ },
+ {
+  "id": "sars-two-pot",
+  "url": "https://www.sars.gov.za/latest-news/tax-directives-enhancements-and-tax-implications-of-the-two-pot-retirement-system/",
+  "followed_pdf": null,
+  "chars": 9647,
+  "passages": 8
+ },
+ {
+  "id": "treasury-two-pot-faq",
+  "url": "https://www.treasury.gov.za/comm_media/press/2024/2024%20Two-pot%20System%20Updated%20%20FAQ%20August%202024.pdf",
+  "followed_pdf": null,
+  "chars": 11393,
+  "passages": 11
+ },
+ {
+  "id": "sars-gmt",
+  "url": "https://www.sars.gov.za/types-of-tax/global-minimum-tax/",
+  "followed_pdf": null,
+  "chars": 17556,
+  "passages": 15
+ },
+ {
+  "id": "sars-pbo",
+  "url": "https://www.sars.gov.za/types-of-tax/public-benefit-organisations/",
+  "followed_pdf": null,
+  "chars": 10872,
+  "passages": 9
+ },
+ {
+  "id": "sars-allowances-guide",
+  "url": "https://www.sars.gov.za/guide-for-employers-in-respect-of-allowances/",
+  "followed_pdf": null,
+  "chars": 16128,
+  "passages": 14
+ },
+ {
+  "id": "sars-vcc-guide",
+  "url": "https://www.sars.gov.za/lapd-it-g30-guide-on-venture-capital-companies",
+  "followed_pdf": null,
+  "chars": 155978,
+  "passages": 155
+ },
+ {
+  "id": "sars-in24-pbo",
+  "url": "https://www.sars.gov.za/legal-intr-in-24-public-benefit-organisations-partial-taxation",
+  "followed_pdf": null,
+  "chars": 95678,
+  "passages": 92
+ },
+ {
+  "id": "treasury-8e-withdrawal",
+  "url": "https://www.treasury.gov.za/comm_media/press/2025/2025090301%20Media%20statement%20-%20Hybrid%20Equity%20Instrument.pdf",
+  "followed_pdf": null,
+  "chars": 2572,
+  "passages": 3
+ },
+ {
+  "id": "royalty-act",
+  "url": "https://www.treasury.gov.za/Legislation/acts/2008/Royalty%20%20Act%20%2028%20of%20%202008.pdf",
+  "followed_pdf": null,
+  "chars": 33199,
+  "passages": 32
+ },
+ {
+  "id": "sars-lump-sum-guide",
+  "url": "https://www.sars.gov.za/lapd-it-g03-guide-on-the-calculation-of-the-tax-payable-on-lump-sum-benefits",
+  "followed_pdf": null,
+  "chars": 52181,
+  "passages": 51
+ },
+ {
+  "id": "sars-abc-cgt-individuals",
+  "url": "https://www.sars.gov.za/legal-pub-guide-cgt02-abc-guide-on-cgt-for-individuals",
+  "followed_pdf": null,
+  "chars": 35370,
+  "passages": 35
+ },
+ {
+  "id": "sars-abc-cgt-companies",
+  "url": "https://www.sars.gov.za/legal-pub-guide-cgt03-abc-guide-on-cgt-for-companies",
+  "followed_pdf": null,
+  "chars": 31740,
+  "passages": 31
+ },
+ {
+  "id": "sars-pbo-guide",
+  "url": "https://www.sars.gov.za/legal-pub-guide-it26-tax-exemption-guide-for-public-benefit-organisations-in-south-africa",
+  "followed_pdf": null,
+  "chars": 412535,
+  "passages": 406
+ }
+]
