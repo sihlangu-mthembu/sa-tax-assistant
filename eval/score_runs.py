@@ -23,6 +23,9 @@ import os  # noqa: E402
 JUDGES = os.environ.get("JUDGE_MODELS", "gemini-3.1-flash-lite,gemini-3.1-flash-lite-preview").split(",")
 
 
+FIGURES_ONLY = "--figures-only" in sys.argv
+
+
 def judge_for(tid: str) -> str:
     return JUDGES[int(hashlib.sha256(tid.encode()).hexdigest(), 16) % len(JUDGES)]
 RES.mkdir(exist_ok=True)
@@ -37,6 +40,8 @@ def score_file(path: Path, present_only: bool = False) -> dict:
         g = gens.get(tid, {"answer": "", "tool_calls": []})
         ans = g["answer"] or ""
         fs = figure_score(item, ans)
+        if fs is None and FIGURES_ONLY:
+            continue
         if fs is None:
             s, why = parse_judge(gemini.generate([{"role": "user", "content": judge_prompt(item, ans)}],
                                                  temperature=0, max_tokens=300, json_mode=True,
@@ -54,8 +59,10 @@ def score_file(path: Path, present_only: bool = False) -> dict:
         max(1, sum(r["figure_score"] is not None for r in rows)), 4)
     summ["judge_model"] = " / ".join(JUDGES) + " (split by question)"
     out = {"run": path.stem, "summary": summ, "rows": rows}
-    if not present_only:
+    if not present_only and not FIGURES_ONLY:
         (RES / f"{path.stem}.json").write_text(json.dumps(out, indent=1))
+    if FIGURES_ONLY:
+        (RES / f"{path.stem}.figures.json").write_text(json.dumps(out["summary"], indent=1))
     return out
 
 
@@ -88,5 +95,5 @@ if __name__ == "__main__":
                 print(r["id"], r["score"], r["figure_score"], r["cites_ok"], r["judge_reason"][:100])
         print(p, json.dumps({k: o["summary"][k] for k in ("overall", "figures_all_correct", "written_mean",
                                                           "citation_rate", "tool_use_rate")}))
-    if not present:
+    if not present and not FIGURES_ONLY:
         table()
