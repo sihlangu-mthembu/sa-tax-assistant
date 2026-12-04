@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 sources/raw/
+corpus/
+cache/
+kernel_output/
+bundle/

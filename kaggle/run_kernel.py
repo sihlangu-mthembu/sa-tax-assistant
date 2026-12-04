@@ -6,19 +6,27 @@ from pathlib import Path
 folder = Path(sys.argv[1]); timeout = int(sys.argv[2]) if len(sys.argv) > 2 else 60
 meta = json.loads((folder / "kernel-metadata.json").read_text())
 kid = meta["id"]
-print(subprocess.run(["kaggle", "kernels", "push", "-p", str(folder)], capture_output=True, text=True).stdout)
+def sh(args, timeout=120):
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+        return (r.stdout + r.stderr).strip()
+    except subprocess.TimeoutExpired:
+        return "TIMEOUT " + " ".join(args)
+
+
+print(sh(["kaggle", "kernels", "push", "-p", str(folder)], 300), flush=True)
 t0 = time.time()
 status = ""
 while time.time() - t0 < timeout * 60:
     time.sleep(30)
-    out = subprocess.run(["kaggle", "kernels", "status", kid], capture_output=True, text=True).stdout
+    out = sh(["kaggle", "kernels", "status", kid])
     status = out.strip().split()[-1].strip('"').lower() if out.strip() else ""
     print(f"{int(time.time() - t0)}s {out.strip()}", flush=True)
     if any(s in out.lower() for s in ("complete", "error", "cancel")):
         break
 outdir = Path("kernel_output") / kid.split("/")[1]
 outdir.mkdir(parents=True, exist_ok=True)
-subprocess.run(["kaggle", "kernels", "output", kid, "-p", str(outdir)], capture_output=True, text=True)
+print(sh(["kaggle", "kernels", "output", kid, "-p", str(outdir)], 900), flush=True)
 for f in sorted(outdir.rglob("*")):
     print("OUTPUT FILE", f, f.stat().st_size if f.is_file() else "")
 for log in outdir.glob("*.log"):
