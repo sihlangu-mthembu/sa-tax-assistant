@@ -48,7 +48,7 @@ tok = AutoTokenizer.from_pretrained(MODEL)
 tok.padding_side = "left"
 if tok.pad_token is None:
     tok.pad_token = tok.eos_token
-model = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.float16, device_map="auto")
+model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float16, device_map="auto")
 if ADAPTER:
     from peft import PeftModel
     model = PeftModel.from_pretrained(model, ADAPTER)

@@ -98,7 +98,7 @@ def collate(batch):
 bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16,
                          bnb_4bit_use_double_quant=True)
 model = AutoModelForCausalLM.from_pretrained(MODEL, quantization_config=bnb, device_map={"": 0},
-                                             torch_dtype=torch.float16)
+                                             dtype=torch.float16)
 model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
 model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, task_type="CAUSAL_LM",
                                          target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj",
@@ -126,7 +126,7 @@ from harness.retrieval import Search  # noqa: E402
 from peft import PeftModel  # noqa: E402
 
 tok.padding_side = "left"
-base = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.float16, device_map="auto")
+base = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float16, device_map="auto")
 ft = PeftModel.from_pretrained(base, str(OUT / "adapter")).merge_and_unload()
 ft.eval()
 tests = [json.loads(l) for l in (B / "eval" / "testset_v1.jsonl").read_text().splitlines() if l.strip()]

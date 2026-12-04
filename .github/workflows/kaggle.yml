@@ -10,6 +10,9 @@ on:
       config:
         description: "JSON written into the kernel's CONFIG = {} line"
         default: "{}"
+      suffix:
+        description: "optional slug suffix for parallel runs"
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -25,10 +28,11 @@ jobs:
       - run: python -u kaggle/run_kernel.py kaggle/${{ inputs.kernel }} ${{ inputs.timeout_minutes }}
         env:
           KERNEL_CONFIG: ${{ inputs.config }}
+          KERNEL_SUFFIX: ${{ inputs.suffix }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: kernel-output-${{ inputs.kernel }}
+          name: kernel-output-${{ inputs.kernel }}-${{ inputs.suffix }}-${{ github.run_id }}
           path: kernel_output
           retention-days: 30
       - name: Keep generations in the repo (runs/)

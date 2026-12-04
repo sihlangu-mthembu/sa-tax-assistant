@@ -5,6 +5,11 @@ from pathlib import Path
 
 folder = Path(sys.argv[1]); timeout = int(sys.argv[2]) if len(sys.argv) > 2 else 60
 meta = json.loads((folder / "kernel-metadata.json").read_text())
+suffix = os.environ.get("KERNEL_SUFFIX", "").strip()
+if suffix:                       # run the same kernel code under its own slug (parallel runs)
+    meta["id"] += "-" + suffix
+    meta["title"] += "-" + suffix
+    (folder / "kernel-metadata.json").write_text(json.dumps(meta))
 kid = meta["id"]
 # Kaggle uploads only the code file, so per-run settings are written into it (CONFIG = {...} line).
 import os
