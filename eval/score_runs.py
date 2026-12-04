@@ -17,6 +17,14 @@ assert hashlib.sha256(TEST.read_bytes()).hexdigest() == \
     "8653172d8d76c56a5333d64b2271b0933596aeb88c64dd40a4aaf1c5e871fd85", "test set differs from the frozen v1"
 tests = {json.loads(l)["id"]: json.loads(l) for l in TEST.read_text().splitlines() if l.strip()}
 RES = ROOT / "results"
+# Two judge models share the marking: each question always goes to the same one (by id), so every system is
+# marked identically, and the free-tier daily quota is doubled.
+import os  # noqa: E402
+JUDGES = os.environ.get("JUDGE_MODELS", "gemini-3.1-flash-lite,gemini-3.1-flash-lite-preview").split(",")
+
+
+def judge_for(tid: str) -> str:
+    return JUDGES[int(hashlib.sha256(tid.encode()).hexdigest(), 16) % len(JUDGES)]
 RES.mkdir(exist_ok=True)
 
 
@@ -31,7 +39,8 @@ def score_file(path: Path, present_only: bool = False) -> dict:
         fs = figure_score(item, ans)
         if fs is None:
             s, why = parse_judge(gemini.generate([{"role": "user", "content": judge_prompt(item, ans)}],
-                                                 temperature=0, max_tokens=200, json_mode=True))
+                                                 temperature=0, max_tokens=300, json_mode=True,
+                                                 model=judge_for(tid)))
         else:
             s, why = fs, "key figures"
         rows.append({"id": tid, "category": item["category"], "domain": item["domain"], "score": s,
@@ -43,7 +52,7 @@ def score_file(path: Path, present_only: bool = False) -> dict:
     summ["calc_use_on_figure_items"] = round(
         sum(r["used_calc"] for r in rows if r["figure_score"] is not None) /
         max(1, sum(r["figure_score"] is not None for r in rows)), 4)
-    summ["judge_model"] = gemini.model_name()
+    summ["judge_model"] = " / ".join(JUDGES) + " (split by question)"
     out = {"run": path.stem, "summary": summ, "rows": rows}
     if not present_only:
         (RES / f"{path.stem}.json").write_text(json.dumps(out, indent=1))
