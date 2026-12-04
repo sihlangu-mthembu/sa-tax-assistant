@@ -140,20 +140,36 @@ from concurrent.futures import ThreadPoolExecutor  # noqa: E402
 
 
 def _gen_chunk(args):
+    """Generate for a chunk; on CUDA out-of-memory, split the chunk in half and retry."""
     mdl, convs, max_new = args
-    texts = [render(c, gen=True) for c in convs]
-    enc = tok(texts, return_tensors="pt", padding=True, truncation=True, max_length=7000).to(mdl.device)
-    with torch.no_grad():
-        g = mdl.generate(**enc, max_new_tokens=max_new, do_sample=False, temperature=None, top_p=None, top_k=None,
-                         stop_strings=["</tool>", "</answer>"], tokenizer=tok, pad_token_id=tok.pad_token_id)
-    return [tok.decode(r, skip_special_tokens=True).strip() for r in g[:, enc["input_ids"].shape[1]:]]
+    enc = None
+    try:
+        texts = [render(c, gen=True) for c in convs]
+        enc = tok(texts, return_tensors="pt", padding=True, truncation=True, max_length=7000).to(mdl.device)
+        with torch.no_grad():
+            g = mdl.generate(**enc, max_new_tokens=max_new, do_sample=False, temperature=None, top_p=None, top_k=None,
+                             stop_strings=["</tool>", "</answer>"], tokenizer=tok, pad_token_id=tok.pad_token_id)
+        return [tok.decode(r, skip_special_tokens=True).strip() for r in g[:, enc["input_ids"].shape[1]:]]
+    except torch.OutOfMemoryError:
+        enc = None
+        torch.cuda.empty_cache()
+        if len(convs) == 1:
+            return [""]
+        h = len(convs) // 2
+        return _gen_chunk((mdl, convs[:h], max_new)) + _gen_chunk((mdl, convs[h:], max_new))
 
 
 def generate_batch(convs, bs=CONFIG.get("batch_size", 8), max_new=700):
-    chunks = [convs[i:i + bs] for i in range(0, len(convs), bs)]
+    order = sorted(range(len(convs)), key=lambda i: sum(len(m["content"]) for m in convs[i]))
+    convs_sorted = [convs[i] for i in order]
+    chunks = [convs_sorted[i:i + bs] for i in range(0, len(convs_sorted), bs)]
     with ThreadPoolExecutor(len(MODELS)) as ex:
         parts = list(ex.map(_gen_chunk, [(MODELS[k % len(MODELS)], c, max_new) for k, c in enumerate(chunks)]))
-    return [x for p in parts for x in p]
+    flat = [x for p in parts for x in p]
+    out = [None] * len(convs)
+    for k, i in enumerate(order):
+        out[i] = flat[k]
+    return out
 
 
 t0 = time.time()
