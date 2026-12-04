@@ -105,11 +105,17 @@ model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
 model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, task_type="CAUSAL_LM",
                                          target_modules=LORA_TARGETS))
 model.print_trainable_parameters()
-args = TrainingArguments(output_dir="/kaggle/working/ckpt", per_device_train_batch_size=1,
-                         gradient_accumulation_steps=8, num_train_epochs=EPOCHS, learning_rate=LR,
-                         lr_scheduler_type="cosine", warmup_ratio=0.03, logging_steps=10, save_strategy="no",
-                         fp16=True, gradient_checkpointing=True, report_to=[], group_by_length=True,
-                         optim="paged_adamw_8bit", seed=7)
+import inspect, math  # noqa: E402
+_steps = math.ceil(len(data) / 8) * EPOCHS
+_want = dict(output_dir="/kaggle/working/ckpt", per_device_train_batch_size=1, gradient_accumulation_steps=8,
+             num_train_epochs=EPOCHS, learning_rate=LR, lr_scheduler_type="cosine", warmup_ratio=0.03,
+             logging_steps=10, save_strategy="no", fp16=True, gradient_checkpointing=True, report_to=[],
+             group_by_length=True, optim="paged_adamw_8bit", seed=7)
+_ok = set(inspect.signature(TrainingArguments.__init__).parameters)
+if "warmup_ratio" not in _ok:  # transformers 5 dropped warmup_ratio: same 3% warm-up as steps
+    _want.pop("warmup_ratio"); _want["warmup_steps"] = max(1, round(0.03 * _steps))
+print("TrainingArguments dropped (not supported by this version):", [k for k in _want if k not in _ok], flush=True)
+args = TrainingArguments(**{k: v for k, v in _want.items() if k in _ok})
 t0 = time.time()
 trainer = Trainer(model=model, args=args, train_dataset=DS(), data_collator=collate)
 trainer.train()
