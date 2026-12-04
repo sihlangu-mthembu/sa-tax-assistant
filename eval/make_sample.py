@@ -187,6 +187,60 @@ add("uncertain", "We're a gold miner: what is our income tax under the gold mini
     "a mining tax specialist.", [], "Income Tax Act, gold mining formula", "asks for details; no invented constants",
     domain="mining")
 
+# ---- corporate advisory and industry playbooks (scope v3)
+add("calc", "A pharma subsidiary in South Africa pays R1 000 000 of royalties to its parent in a non-treaty country. "
+    "How much withholding tax?", f"{R(t.withholding_tax(1_000_000, 'royalties'))}: a final 15% withholding tax on "
+    "royalties paid to non-residents (a tax treaty may reduce it).", [t.withholding_tax(1_000_000, "royalties")],
+    "Income Tax Act s49B", domain="cross-border")
+add("calc", "An investment firm buys unlisted shares in a South African company for R5 million. What securities "
+    "transfer tax applies?", f"{R(t.securities_transfer_tax(5_000_000))}: 0.25% of the higher of the consideration "
+    "and market value, usually paid by the company and recovered from the buyer.",
+    [t.securities_transfer_tax(5_000_000)], "Securities Transfer Tax Act", domain="deals")
+add("calc", "A manufacturer buys new plant for R10 million and uses it in its process of manufacture. What "
+    "allowances can it claim and when?", "Section 12C: R4 000 000 in year 1, then R2 000 000 in each of years 2, "
+    "3 and 4 (40/20/20/20).", t.s12c_schedule(10_000_000), "Income Tax Act s12C(1)", domain="capital allowances")
+add("calc", "A pharma company spends R2 million on approved R&D in South Africa. What can it deduct?",
+    f"{R(t.r_and_d_deduction(2_000_000))}: 150% of qualifying expenditure, if the project is pre-approved by the "
+    "approval committee.", [t.r_and_d_deduction(2_000_000)], "Income Tax Act s11D", domain="pharma")
+lim = t.s23m_limit(20_000_000, 1_000_000, 0)
+add("calc", "A South African company owes interest to its foreign parent, which isn't taxed on it here. Adjusted "
+    "taxable income (tax EBITDA) is R20 million and it earned R1 million of interest itself, with no other interest "
+    "costs. What is the most interest to the parent it can deduct this year?",
+    f"About {R(lim)} under the simplified s23M test: interest received plus 30% of adjusted taxable income. The "
+    "excess carries forward; check the full section for the exact definitions.", [lim],
+    "Income Tax Act s23M", domain="deals")
+add("calc", "A multinational group (revenue above EUR 750 million) has an effective tax rate of 10% in one country "
+    "and R100 million of excess profit there. What top-up tax does the global minimum tax require?",
+    f"About {R(t.gmt_top_up(0.10, 100_000_000))}: (15% - 10%) x R100 million. Who collects it depends on the "
+    "income inclusion rule and any qualified domestic top-up tax.", [t.gmt_top_up(0.10, 100_000_000)],
+    "Global Minimum Tax Act 2024", domain="cross-border")
+add("apply", "A construction company is paid in advance on a two-year contract. Can it get relief for the costs it "
+    "still has to incur?", "Yes, possibly: section 24C gives an allowance for future expenditure the contract "
+    "obliges it to incur, funded by the advance income. The allowance is added back the next year and recalculated. "
+    "Retentions and work in progress also need attention.", [], "Income Tax Act s24C",
+    "names s24C; contractual obligation; add-back next year", domain="construction")
+add("apply", "Our client wants to move a business into a subsidiary in the same group without triggering CGT. "
+    "Which rules should we look at?", "The corporate rules: an asset-for-share transaction (s42) or an intra-group "
+    "transaction (s45) can defer the gain, subject to conditions (for example, s45 needs a 70% group relationship and "
+    "claws the gain back if the companies leave the group within six years). The VAT going-concern rules and STT also matter.", [],
+    "Income Tax Act ss41, 42, 45", "names s42 or s45; mentions conditions or clawback", domain="deals")
+add("apply", "An investment firm holds shares for 4 years and then sells them. Is the profit capital or revenue?",
+    "Section 9C deems it capital if the shares (equity shares) were held for at least three years, so CGT applies "
+    "instead of income tax at full rates. Below three years, ordinary capital-versus-revenue tests decide.", [],
+    "Income Tax Act s9C", "names s9C and 3 years", domain="financial services")
+add("brief", "We're advising a foreign pharma group setting up a South African manufacturing and distribution "
+    "subsidiary. List the main tax issues to flag in a first client meeting.",
+    "Corporate rate 27% and provisional tax; transfer pricing on intra-group sales, royalties and services (s31); "
+    "15% royalty and interest withholding taxes and treaty relief; interest limitation (s23M); IP deduction "
+    "limits (s23I); manufacturing allowances (s12C) and possibly special economic zones (s12R); R&D deduction "
+    "(s11D, 150%); dividends tax on profit repatriation; VAT and customs on imports; the global minimum tax if group "
+    "revenue exceeds EUR 750 million.", [], "Income Tax Act ss31, 23M, 23I, 12C, 11D, 49B, 50B; GMT Act",
+    "covers at least 6 of the 10 listed issues; no invented rates", domain="pharma")
+add("pending", "Has the 2026 Taxation Laws Amendment Bill changed the medical tax credit rules yet?",
+    "Not yet in force: the Bill (B32-2026) was introduced in Parliament in October 2026 and proposes amendments "
+    "including to section 6A, but a Bill is not law until enacted and promulgated. Current rules apply until then.",
+    [], "Taxation Laws Amendment Bill B32-2026", "distinguishes proposed from enacted law", domain="pending law")
+
 out = Path(__file__).with_name("sample_v0.jsonl")
 out.write_text("\n".join(json.dumps(i, ensure_ascii=False) for i in items) + "\n")
 print(len(items), "items ->", out)

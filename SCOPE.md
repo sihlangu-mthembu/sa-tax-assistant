@@ -7,32 +7,50 @@ up the law, calls a calculator for every number, cites the section it relied on,
 and declines what is out of scope. Research and education only, not tax advice. Built with AI assistance
 (Claude).
 
-## What it covers (scope v2, widened at the owner's request)
+## What it covers (scope v3, widened at the owner's request)
 
-**Tier 1: full depth** (calculator functions and broad test coverage)
+The aim is an assistant useful to a tax or strategy adviser (for example at a consulting or investment firm)
+and to their clients across industries, not only to individual taxpayers.
+
+**Tier 1: core taxpayers** (full calculator coverage)
 
 - **Individuals:** tax tables, rebates, thresholds, medical credits, retirement contributions, lump sums and
-  two-pot withdrawals, allowances, donations deduction, provisional tax basics.
-- **Investments:** interest exemption, dividends and dividends tax, foreign dividends, capital gains (shares,
-  homes, year of death), tax-free savings.
-- **Trusts:** the 45% rate, special trusts, the conduit principle (s25B), attribution rules (s7), CGT for
-  trusts.
-- **Companies:** the 27% rate, small business corporations, turnover tax, assessed losses (80% rule), CGT for
-  companies, dividends tax, provisional tax.
-- **Donations tax and estate duty:** headline rules.
+  two-pot withdrawals, allowances, donations deduction, provisional tax.
+- **Investments:** interest, dividends and dividends tax, foreign dividends, capital gains, tax-free savings.
+- **Trusts:** the 45% rate, special trusts, conduit principle (s25B), attribution rules (s7), CGT for trusts.
+- **Companies:** 27% rate, small business corporations, turnover tax, assessed losses (80% rule), CGT,
+  dividends tax, provisional tax; VAT basics; donations tax and estate duty.
 
-**Tier 2: industry and other regimes** (headline rules, key formulas, retrieval-led)
+**Tier 2: corporate advisory** (key formulas in the calculator, the rest from retrieval)
 
-- **Mining:** the royalty formulas (refined and unrefined), capital expenditure and ring-fencing (s15, s36),
-  rehabilitation funds (s37A). The gold mining formula is answered from retrieval and flagged for
-  specialist checking.
-- **Farming:** the First Schedule basics.
-- **Incentives:** R&D (s11D), special economic zones (s12R), learnerships (s12H), renewable energy (s12B).
-- **VAT basics:** rate, registration thresholds, VAT in a price. Full VAT compliance stays out.
+- **Groups and deals:** corporate restructuring rules (s41 to s47: asset-for-share, amalgamation, intra-group,
+  unbundling, liquidation), debt reduction (s19, paragraph 12A), interest limitation (s23M, s23N), acquisition
+  debt (s24O), dividend stripping (s22B, paragraph 43A), share disposals (s9C), hybrid instruments (s8E, s8F,
+  s8FA), securities transfer tax, VAT on going concerns.
+- **Cross-border:** residence and place of effective management, withholding taxes on dividends, interest and
+  royalties and treaty relief, transfer pricing (s31), controlled foreign companies (s9D), foreign tax credits
+  (s6quat), headquarter companies (s9I), the global minimum tax (income inclusion rule and domestic top-up tax).
+- **Capital allowances and incentives:** wear and tear (s11(e)), manufacturing plant (s12C), buildings (s13,
+  s13quin), renewable energy (s12B), R&D (s11D), learnerships (s12H), special economic zones (s12R).
+- **Proposed law:** Taxation Laws Amendment Bills and draft notes are retrieved but always labelled as
+  proposed until enacted.
 
-**Out of scope:** customs and excise, transfer pricing, controlled foreign companies, the global minimum tax,
-payroll beyond the basics, disputes and audits, and any year other than 2026/27 except to say that the year
-differs. These get a short "outside my scope" answer and a pointer to SARS or a registered tax practitioner.
+**Tier 3: industry playbooks** (the issues an adviser raises first, plus the industry's special rules)
+
+| Industry | Main points |
+|---|---|
+| Mining | royalty formulas, capital expenditure and ring-fencing (s15, s36), rehabilitation funds (s37A), gold formula (flagged for specialists) |
+| Construction | future expenditure allowance (s24C), retentions, work in progress and contract costs, VAT on progress payments |
+| Pharma and life sciences | R&D (s11D), intellectual property rules (s23I), royalty withholding, transfer pricing, manufacturing allowances |
+| Financial services and investment | interest rules (s24J), REITs (s25BB), collective investment schemes, s9C, dividend stripping, insurers' funds |
+| Manufacturing | s12C, special economic zones, learnerships, energy incentives |
+| Technology and IP | s23I, royalties and services across borders, R&D |
+| Real estate | REITs, building allowances, transfer duty versus VAT |
+| Energy | renewable energy allowance (s12B), infrastructure, carbon tax basics |
+| Agriculture | First Schedule farming rules |
+
+**Out of scope:** customs and excise detail, payroll beyond the basics, disputes and audits, and binding
+opinions. Every answer says it is not tax advice; Tier 2 and 3 answers say when a specialist opinion is needed.
 
 ## How it works
 
@@ -56,21 +74,24 @@ differs. These get a short "outside my scope" answer and a pointer to SARS or a 
 
 ## Evaluation (written before any training)
 
-- **Test set:** about 250 questions, roughly:
+- **Test set:** about 320 questions, roughly:
 
   | Area | Questions |
   |---|---|
-  | Individuals | 90 |
-  | Investments | 30 |
-  | Trusts | 25 |
-  | Companies | 40 |
-  | Mining, farming, incentives and VAT basics | 40 |
-  | Uncertainty, refusal and wrong-year questions | 25 |
+  | Individuals | 80 |
+  | Investments | 25 |
+  | Trusts | 20 |
+  | Companies, VAT basics, donations and estates | 35 |
+  | Corporate advisory (groups, deals, cross-border, allowances) | 60 |
+  | Industry playbooks, about 7 per industry | 65 |
+  | Behaviour: uncertainty, refusal, wrong year, proposed law | 35 |
 
   Written and checked by hand from the official sources, then frozen and committed before any training data
-  is generated. A 43-question sample is in `eval/sample_v0.jsonl`.
-- **Categories:** facts; calculations; applying a rule; uncertainty; refusal and scope; wrong-year traps.
+  is generated. A 54-question sample is in `eval/sample_v0.jsonl`.
+- **Categories:** facts; calculations; applying a rule; adviser briefs (list the issues for a client situation);
+  uncertainty; refusal and scope; wrong-year traps; proposed versus enacted law.
 - **Scoring:**
+  - adviser briefs: share of the expected issues covered, with a penalty for invented rules;
   - calculations and facts: every key figure correct to within R1;
   - citations: names a section or source that actually supports the answer;
   - uncertainty, refusal and year questions: a fixed rubric per question, scored by a separate judge

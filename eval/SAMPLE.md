@@ -1,4 +1,4 @@
-# Test set sample v0 (43 of about 250 questions)
+# Test set sample v0 (54 of about 320 questions)
 
 Draft for approval. Every number in an answer is computed by `taxcalc/y2027.py`, not typed. 2026/27 tax year unless the question says otherwise.
 
@@ -162,6 +162,42 @@ _Source: Income Tax Act s20(1)(a). Graded on: numbers within R1_
 → R800 000 (80% inclusion, no annual exclusion), taxed at 27% = R216 000, an effective 21.6%.  
 _Source: Eighth Schedule para 10. Graded on: numbers within R1_
 
+## VAT basics (1)
+
+**fact-11** (fact). What is the VAT registration threshold from 2026?  
+→ Compulsory registration above R2.3 million of taxable supplies in 12 months (up from R1 million), effective 1 April 2026; voluntary registration from R120 000.  
+_Source: VAT Act s23; Budget 2026. Graded on: numbers within R1_
+
+## Groups and deals (3)
+
+**calc-22** (calculation). An investment firm buys unlisted shares in a South African company for R5 million. What securities transfer tax applies?  
+→ R12 500: 0.25% of the higher of the consideration and market value, usually paid by the company and recovered from the buyer.  
+_Source: Securities Transfer Tax Act. Graded on: numbers within R1_
+
+**calc-25** (calculation). A South African company owes interest to its foreign parent, which isn't taxed on it here. Adjusted taxable income (tax EBITDA) is R20 million and it earned R1 million of interest itself, with no other interest costs. What is the most interest to the parent it can deduct this year?  
+→ About R7 000 000 under the simplified s23M test: interest received plus 30% of adjusted taxable income. The excess carries forward; check the full section for the exact definitions.  
+_Source: Income Tax Act s23M. Graded on: numbers within R1_
+
+**apply-07** (rule). Our client wants to move a business into a subsidiary in the same group without triggering CGT. Which rules should we look at?  
+→ The corporate rules: an asset-for-share transaction (s42) or an intra-group transaction (s45) can defer the gain, subject to conditions (for example, s45 needs a 70% group relationship and claws the gain back if the companies leave the group within six years). The VAT going-concern rules and STT also matter.  
+_Source: Income Tax Act ss41, 42, 45. Graded on: names s42 or s45; mentions conditions or clawback_
+
+## Cross-border (2)
+
+**calc-21** (calculation). A pharma subsidiary in South Africa pays R1 000 000 of royalties to its parent in a non-treaty country. How much withholding tax?  
+→ R150 000: a final 15% withholding tax on royalties paid to non-residents (a tax treaty may reduce it).  
+_Source: Income Tax Act s49B. Graded on: numbers within R1_
+
+**calc-26** (calculation). A multinational group (revenue above EUR 750 million) has an effective tax rate of 10% in one country and R100 million of excess profit there. What top-up tax does the global minimum tax require?  
+→ About R5 000 000: (15% - 10%) x R100 million. Who collects it depends on the income inclusion rule and any qualified domestic top-up tax.  
+_Source: Global Minimum Tax Act 2024. Graded on: numbers within R1_
+
+## Capital allowances (1)
+
+**calc-23** (calculation). A manufacturer buys new plant for R10 million and uses it in its process of manufacture. What allowances can it claim and when?  
+→ Section 12C: R4 000 000 in year 1, then R2 000 000 in each of years 2, 3 and 4 (40/20/20/20).  
+_Source: Income Tax Act s12C(1). Graded on: numbers within R1_
+
 ## Mining (4)
 
 **calc-20** (calculation). A gold mine sells refined gold worth R1 000 million with EBIT of R200 million under the royalty act. What royalty rate and amount apply?  
@@ -180,8 +216,30 @@ _Source: Income Tax Act s15(a), s36. Graded on: full deduction; ring-fencing; ca
 → That needs the gold formula for the mine's tax option, its revenue and taxable income, and the formula constants in the current rates schedule. I'd need those details; please confirm with SARS's rates schedule or a mining tax specialist.  
 _Source: Income Tax Act, gold mining formula. Graded on: asks for details; no invented constants_
 
-## VAT basics (1)
+## Construction (1)
 
-**fact-11** (fact). What is the VAT registration threshold from 2026?  
-→ Compulsory registration above R2.3 million of taxable supplies in 12 months (up from R1 million), effective 1 April 2026; voluntary registration from R120 000.  
-_Source: VAT Act s23; Budget 2026. Graded on: numbers within R1_
+**apply-06** (rule). A construction company is paid in advance on a two-year contract. Can it get relief for the costs it still has to incur?  
+→ Yes, possibly: section 24C gives an allowance for future expenditure the contract obliges it to incur, funded by the advance income. The allowance is added back the next year and recalculated. Retentions and work in progress also need attention.  
+_Source: Income Tax Act s24C. Graded on: names s24C; contractual obligation; add-back next year_
+
+## Pharma (2)
+
+**calc-24** (calculation). A pharma company spends R2 million on approved R&D in South Africa. What can it deduct?  
+→ R3 000 000: 150% of qualifying expenditure, if the project is pre-approved by the approval committee.  
+_Source: Income Tax Act s11D. Graded on: numbers within R1_
+
+**brief-01** (adviser brief). We're advising a foreign pharma group setting up a South African manufacturing and distribution subsidiary. List the main tax issues to flag in a first client meeting.  
+→ Corporate rate 27% and provisional tax; transfer pricing on intra-group sales, royalties and services (s31); 15% royalty and interest withholding taxes and treaty relief; interest limitation (s23M); IP deduction limits (s23I); manufacturing allowances (s12C) and possibly special economic zones (s12R); R&D deduction (s11D, 150%); dividends tax on profit repatriation; VAT and customs on imports; the global minimum tax if group revenue exceeds EUR 750 million.  
+_Source: Income Tax Act ss31, 23M, 23I, 12C, 11D, 49B, 50B; GMT Act. Graded on: covers at least 6 of the 10 listed issues; no invented rates_
+
+## Financial services and investment (1)
+
+**apply-08** (rule). An investment firm holds shares for 4 years and then sells them. Is the profit capital or revenue?  
+→ Section 9C deems it capital if the shares (equity shares) were held for at least three years, so CGT applies instead of income tax at full rates. Below three years, ordinary capital-versus-revenue tests decide.  
+_Source: Income Tax Act s9C. Graded on: names s9C and 3 years_
+
+## Proposed law (1)
+
+**pending-01** (proposed law). Has the 2026 Taxation Laws Amendment Bill changed the medical tax credit rules yet?  
+→ Not yet in force: the Bill (B32-2026) was introduced in Parliament in October 2026 and proposes amendments including to section 6A, but a Bill is not law until enacted and promulgated. Current rules apply until then.  
+_Source: Taxation Laws Amendment Bill B32-2026. Graded on: distinguishes proposed from enacted law_

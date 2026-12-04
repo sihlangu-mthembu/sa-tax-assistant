@@ -177,3 +177,46 @@ def royalty_rate(ebit: float, gross_sales: float, refined: bool) -> float:
 
 def royalty(ebit: float, gross_sales: float, refined: bool) -> float:
     return gross_sales * royalty_rate(ebit, gross_sales, refined) / 100
+
+
+# ---------------------------------------------------------------- corporate advisory
+WHT = {"dividends": 0.20, "interest": 0.15, "royalties": 0.15}   # domestic rates on payments to non-residents;
+                                                                 # tax treaties may reduce them
+STT_RATE = 0.0025                                                # securities transfer tax
+R_AND_D_UPLIFT = 1.50                                            # s11D: 150% of qualifying R&D expenditure
+S12C_MANUFACTURING = [0.40, 0.20, 0.20, 0.20]                    # new and unused manufacturing plant
+S13QUIN_RATE = 0.05                                              # commercial buildings, a year
+INTEREST_LIMIT_PCT = 0.30                                        # s23M: 30% of adjusted taxable income (tax EBITDA)
+GMT_MIN_RATE, GMT_REVENUE_EUR = 0.15, 750_000_000                # global minimum tax (Pillar Two)
+
+
+def withholding_tax(amount: float, kind: str, treaty_rate: float | None = None) -> float:
+    """Final withholding tax on dividends, interest or royalties paid to a non-resident."""
+    rate = WHT[kind] if treaty_rate is None else min(WHT[kind], treaty_rate)
+    return amount * rate
+
+
+def securities_transfer_tax(consideration: float, market_value: float | None = None) -> float:
+    return max(consideration, market_value or 0.0) * STT_RATE
+
+
+def r_and_d_deduction(qualifying_expenditure: float) -> float:
+    return qualifying_expenditure * R_AND_D_UPLIFT
+
+
+def s12c_schedule(cost: float) -> list[float]:
+    return [cost * p for p in S12C_MANUFACTURING]
+
+
+def s23m_limit(adjusted_taxable_income: float, interest_received: float = 0.0,
+               other_interest_incurred: float = 0.0) -> float:
+    """Simplified s23M cap on interest to a creditor in a controlling relationship that is not taxed on it:
+    interest received + 30% of adjusted taxable income (tax EBITDA) - other interest incurred.
+    The excess carries forward (five years). Edge cases need the full section."""
+    return max(0.0, interest_received + INTEREST_LIMIT_PCT * max(0.0, adjusted_taxable_income)
+               - other_interest_incurred)
+
+
+def gmt_top_up(jurisdiction_etr: float, excess_profit: float) -> float:
+    """Global minimum tax top-up for one jurisdiction: (15% - ETR) x excess profit (after substance carve-out)."""
+    return max(0.0, GMT_MIN_RATE - jurisdiction_etr) * max(0.0, excess_profit)
