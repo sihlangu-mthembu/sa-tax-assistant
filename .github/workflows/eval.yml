@@ -6,7 +6,7 @@ on:
     inputs:
       task:
         type: choice
-        options: [score, gemini, smoke, diag, figures]
+        options: [score, gemini, smoke, diag, figures, params]
       files:
         description: "score only: space-separated runs/*.jsonl"
         default: ""
@@ -56,8 +56,16 @@ jobs:
         env:
           GEMINI_MODEL: gemini-3.5-flash-lite
         run: python eval/run_gemini.py
+      - name: Parameter counts
+        if: inputs.task == 'params'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q transformers peft accelerate
+          mkdir -p results && python eval/count_params.py Qwen/Qwen3.5-4B google/gemma-4-E4B-it
       - name: Score
-        if: inputs.task != 'diag'
+        if: inputs.task != 'diag' && inputs.task != 'params'
         run: |
           FILES="${{ inputs.files }}"
           if [ "${{ inputs.task }}" = "gemini" ]; then FILES=$(ls runs/gemini-*__tools.jsonl); fi
