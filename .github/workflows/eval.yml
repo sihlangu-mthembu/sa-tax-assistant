@@ -51,6 +51,8 @@ jobs:
           exit 0
       - name: Gemini ceiling run
         if: inputs.task == 'gemini'
+        env:
+          GEMINI_MODEL: gemini-3.5-flash
         run: python eval/run_gemini.py
       - name: Score
         if: inputs.task != 'diag'
