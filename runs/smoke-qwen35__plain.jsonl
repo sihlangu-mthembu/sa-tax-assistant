@@ -1,0 +1,12 @@
+{"id": "fact-01", "answer": "R37,000.00", "tool_calls": []}
+{"id": "fact-02", "answer": "R147,000", "tool_calls": []}
+{"id": "fact-03", "answer": "R10,000", "tool_calls": []}
+{"id": "fact-04", "answer": "Annual: R36,000; Lifetime: R500,000", "tool_calls": []}
+{"id": "fact-05", "answer": "R310,500", "tool_calls": []}
+{"id": "fact-06", "answer": "276,000", "tool_calls": []}
+{"id": "fact-07", "answer": "R1.20", "tool_calls": []}
+{"id": "fact-08", "answer": "20% of taxable income", "tool_calls": []}
+{"id": "calc-01", "answer": "R0", "tool_calls": []}
+{"id": "calc-02", "answer": "R120,832", "tool_calls": []}
+{"id": "calc-03", "answer": "To calculate the income tax for the 2027/28 Year of Assessment (YOA), we must apply the tax rates and thresholds effective for the tax year running from 1 March 2026 to 28 February 2027.\n\n**Key Parameters for 2026/27 YOA:**\n*   **Taxable Income:** R1,000,000\n*   **Personal Income Tax Credit (PITC):** R14,000 (Standard rate for a single individual).\n*   **Tax Brackets (Section 1E of the Income Tax Act):**\n    *   0% on the first R14,000.\n    *   18% on the next R14,000 (R14,001 to R28,000).\n    *   26% on the next R14,000 (R28,001 to R42,000).\n    *   31% on the next R14,000 (R42,001 to R56,000).\n    *   36% on the next R14,000 (R56,001 to R70,000).\n    *   39% on the next R14,000 (R70,001 to R84,000).\n    *   41% on the next R14,000 (R84,001 to R98,000).\n    *   45% on the next R14,000 (R98,001 to R112,000).\n    *   50% on the next R14,000 (R112,001 to R126,000).\n    *   55% on the next R14,000 (R126,001 to R140,000).\n    *   60% on the next R14,000 (R140,001 to R154,000).\n    *   65% on the next R14,000 (R154,001 to R168,000).\n    *   70% on the next R14,000 (R168,001 to R182,000).\n    *   75% on the next R14,000 (R182,001 to R196,000).\n    *   80% on the next R14,000 (R196,001 to R210,000).\n    *   85% on the next R14,000 (R210,001 to R224,000).\n    *", "tool_calls": []}
+{"id": "calc-04", "answer": "The credit is the total amount paid for the medical scheme for the year, subject to a minimum of R0 and a maximum of R10,000.\nFormula: Credit = min(max(Total Premiums", "tool_calls": []}
