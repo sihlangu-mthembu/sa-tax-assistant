@@ -6,7 +6,7 @@ on:
     inputs:
       task:
         type: choice
-        options: [score, gemini]
+        options: [score, gemini, smoke]
       files:
         description: "score only: space-separated runs/*.jsonl"
         default: ""
@@ -38,6 +38,7 @@ jobs:
         run: |
           FILES="${{ inputs.files }}"
           if [ "${{ inputs.task }}" = "gemini" ]; then FILES=$(ls runs/gemini-*__tools.jsonl); fi
+          if [ "${{ inputs.task }}" = "smoke" ]; then python eval/score_runs.py --present-only $FILES; exit 0; fi
           python eval/score_runs.py $FILES
       - name: Commit results
         if: always()

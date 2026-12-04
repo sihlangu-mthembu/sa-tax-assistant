@@ -20,10 +20,12 @@ RES = ROOT / "results"
 RES.mkdir(exist_ok=True)
 
 
-def score_file(path: Path) -> dict:
+def score_file(path: Path, present_only: bool = False) -> dict:
     gens = {json.loads(l)["id"]: json.loads(l) for l in path.read_text().splitlines() if l.strip()}
     rows = []
     for tid, item in tests.items():
+        if present_only and tid not in gens:
+            continue
         g = gens.get(tid, {"answer": "", "tool_calls": []})
         ans = g["answer"] or ""
         fs = figure_score(item, ans)
@@ -43,7 +45,8 @@ def score_file(path: Path) -> dict:
         max(1, sum(r["figure_score"] is not None for r in rows)), 4)
     summ["judge_model"] = gemini.model_name()
     out = {"run": path.stem, "summary": summ, "rows": rows}
-    (RES / f"{path.stem}.json").write_text(json.dumps(out, indent=1))
+    if not present_only:
+        (RES / f"{path.stem}.json").write_text(json.dumps(out, indent=1))
     return out
 
 
@@ -68,8 +71,13 @@ def table() -> None:
 
 
 if __name__ == "__main__":
-    for p in sys.argv[1:]:
-        o = score_file(Path(p))
+    present = "--present-only" in sys.argv
+    for p in [a for a in sys.argv[1:] if not a.startswith("--")]:
+        o = score_file(Path(p), present)
+        if present:
+            for r in o["rows"]:
+                print(r["id"], r["score"], r["figure_score"], r["cites_ok"], r["judge_reason"][:100])
         print(p, json.dumps({k: o["summary"][k] for k in ("overall", "figures_all_correct", "written_mean",
                                                           "citation_rate", "tool_use_rate")}))
-    table()
+    if not present:
+        table()
