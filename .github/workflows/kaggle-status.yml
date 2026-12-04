@@ -1,0 +1,18 @@
+name: kaggle-status
+on: workflow_dispatch
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - run: pip install -q -U kaggle six
+      - run: |
+          kaggle kernels list --mine -v || true
+          for k in sa-tax-probe sa-tax-evalbase sa-tax-train; do kaggle kernels status sihlangumthembu/$k || true; done
+          kaggle datasets list --mine -v || true
+          python - <<'PY'
+          from kaggle.api.kaggle_api_extended import KaggleApi
+          a = KaggleApi(); a.authenticate()
+          print([m for m in dir(a) if 'kernel' in m.lower()][:80])
+          PY
