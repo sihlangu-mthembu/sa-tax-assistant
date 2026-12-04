@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"assessed_loss_setoff\", \"args\": {\"taxable_income_before\": 3000000.0, \"balance_brought_forward\": 5000000.0}}</tool>"}

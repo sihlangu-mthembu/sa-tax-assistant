@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"sbc_tax\", \"args\": {\"taxable_income\": 400000.0}}</tool>"}

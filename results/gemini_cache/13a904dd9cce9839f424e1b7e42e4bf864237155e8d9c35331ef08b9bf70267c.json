@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"retirement_lump_tax_cumulative\", \"args\": {\"amount\": 900000, \"earlier_lumps\": 0, \"disallowed_contributions\": 150000}}</tool>"}

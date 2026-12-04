@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"withdrawal_lump_tax\", \"args\": {\"amount\": 900000.0}}</tool>"}

@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"taxable_interest\", \"args\": {\"interest\": 34500.0, \"age\": 66}}</tool>"}

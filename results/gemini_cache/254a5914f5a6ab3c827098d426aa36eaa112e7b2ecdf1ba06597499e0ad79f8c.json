@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"taxable_travel_reimbursement\", \"args\": {\"km\": 4000, \"rate_paid\": 5.5}}</tool>"}

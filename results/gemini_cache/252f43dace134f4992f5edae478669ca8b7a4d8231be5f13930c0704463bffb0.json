@@ -1,0 +1,1 @@
+{"text": "<tool>{\"name\": \"calc\", \"fn\": \"dividends_tax\", \"args\": {\"amount\": 10000.0}}</tool>"}
