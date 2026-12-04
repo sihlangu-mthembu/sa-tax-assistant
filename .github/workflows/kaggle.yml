@@ -1,0 +1,27 @@
+name: kaggle
+# Runs one Kaggle kernel folder (kaggle/<name>) and stores its output as an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      kernel:
+        required: true
+      timeout_minutes:
+        default: "60"
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q -U kaggle
+      - run: python kaggle/run_kernel.py kaggle/${{ inputs.kernel }} ${{ inputs.timeout_minutes }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kernel-output-${{ inputs.kernel }}
+          path: kernel_output
+          retention-days: 30
