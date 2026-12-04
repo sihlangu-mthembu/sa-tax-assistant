@@ -39,7 +39,11 @@ def generate(messages: list[dict], temperature: float = 0.0, max_tokens: int = 1
         if wait > 0:
             time.sleep(wait)
         _last[0] = time.time()
-        r = requests.post(f"{API}/models/{model_name()}:generateContent", headers=headers, json=body, timeout=120)
+        try:
+            r = requests.post(f"{API}/models/{model_name()}:generateContent", headers=headers, json=body, timeout=180)
+        except requests.RequestException:
+            time.sleep(min(120, 10 * 2 ** attempt))
+            continue
         if r.status_code == 429 or r.status_code >= 500:
             time.sleep(min(300, 15 * 2 ** attempt))
             continue
