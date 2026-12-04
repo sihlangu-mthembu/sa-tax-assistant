@@ -116,6 +116,7 @@ if "warmup_ratio" not in _ok:  # transformers 5 dropped warmup_ratio: same 3% wa
     _want.pop("warmup_ratio"); _want["warmup_steps"] = max(1, round(0.03 * _steps))
 print("TrainingArguments dropped (not supported by this version):", [k for k in _want if k not in _ok], flush=True)
 args = TrainingArguments(**{k: v for k, v in _want.items() if k in _ok})
+args._n_gpu = 1  # train on one T4 (the 4-bit model sits on GPU 0); no DataParallel. The second GPU is used for eval.
 
 
 class SlicedLossTrainer(Trainer):
@@ -125,11 +126,13 @@ class SlicedLossTrainer(Trainer):
 
     def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
         labels = inputs.pop("labels")
-        assert labels.shape[0] == 1, "per_device_train_batch_size must be 1"
-        pos = (labels[0, 1:] != -100).nonzero(as_tuple=True)[0]  # predict token pos+1 from position pos
-        out = model(input_ids=inputs["input_ids"], attention_mask=inputs["attention_mask"], logits_to_keep=pos)
-        logits = out.logits[0].float()
-        loss = torch.nn.functional.cross_entropy(logits, labels[0, pos + 1])
+        losses, out = [], None
+        for j in range(labels.shape[0]):  # normally one row per step
+            pos = (labels[j, 1:] != -100).nonzero(as_tuple=True)[0]  # predict token pos+1 from position pos
+            out = model(input_ids=inputs["input_ids"][j:j + 1], attention_mask=inputs["attention_mask"][j:j + 1],
+                        logits_to_keep=pos)
+            losses.append(torch.nn.functional.cross_entropy(out.logits[0].float(), labels[j, pos + 1]))
+        loss = torch.stack(losses).mean()
         return (loss, out) if return_outputs else loss
 
 
