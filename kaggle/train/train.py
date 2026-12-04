@@ -29,6 +29,8 @@ def find_bundle() -> Path:
 B = find_bundle()
 sys.path.insert(0, str(B))
 import torch  # noqa: E402
+# Language-model layers only: multimodal towers (Gemma 4 vision/audio) use layers LoRA cannot wrap.
+LORA_TARGETS = r"^(?!.*(vision|visual|audio|embed_vision|embed_audio)).*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)$"
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training  # noqa: E402
 from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, Trainer,  # noqa: E402
                           TrainingArguments)
@@ -101,8 +103,7 @@ model = AutoModelForCausalLM.from_pretrained(MODEL, quantization_config=bnb, dev
                                              dtype=torch.float16)
 model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
 model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, task_type="CAUSAL_LM",
-                                         target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj",
-                                                         "up_proj", "down_proj"]))
+                                         target_modules=LORA_TARGETS))
 model.print_trainable_parameters()
 args = TrainingArguments(output_dir="/kaggle/working/ckpt", per_device_train_batch_size=1,
                          gradient_accumulation_steps=8, num_train_epochs=EPOCHS, learning_rate=LR,
