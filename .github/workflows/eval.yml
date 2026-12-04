@@ -40,10 +40,13 @@ jobs:
           ms = requests.get("https://generativelanguage.googleapis.com/v1beta/models", headers=h, params={"pageSize": 200}).json()
           names = [m["name"] for m in ms.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
           print(names)
-          for m in [n for n in names if "flash" in n and not any(x in n for x in ("image", "tts", "live", "audio"))][:12]:
-              r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/{m}:generateContent", headers=h,
-                                json={"contents": [{"parts": [{"text": "Say OK"}]}]}, timeout=60)
-              print(m, r.status_code, r.text[:160].replace("\n", " "))
+          for m in [n for n in names if ("flash" in n or "gemma" in n) and not any(x in n for x in ("image", "tts", "live", "audio"))][:12]:
+              try:
+                  r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/{m}:generateContent", headers=h,
+                                    json={"contents": [{"parts": [{"text": "Say OK"}]}]}, timeout=90)
+                  print(m, r.status_code, r.text[:240].replace("\n", " "), flush=True)
+              except Exception as e:
+                  print(m, "EXC", type(e).__name__, flush=True)
           PY
           exit 0
       - name: Gemini ceiling run
