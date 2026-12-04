@@ -1,0 +1,18 @@
+{
+  "Qwen/Qwen3.5-4B": {
+    "total_params": 4841450496,
+    "vision_audio_params": 0,
+    "language_params": 4841450496,
+    "embedding_params": 635699200,
+    "lora_trainable_params": 21233664,
+    "lora_pct_of_total": 0.439
+  },
+  "google/gemma-4-E4B-it": {
+    "total_params": 8612189472,
+    "vision_audio_params": 478087456,
+    "language_params": 8134102016,
+    "embedding_params": 3511877632,
+    "lora_trainable_params": 34881536,
+    "lora_pct_of_total": 0.405
+  }
+}
