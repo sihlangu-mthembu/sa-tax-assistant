@@ -241,6 +241,59 @@ add("pending", "Has the 2026 Taxation Laws Amendment Bill changed the medical ta
     "including to section 6A, but a Bill is not law until enacted and promulgated. Current rules apply until then.",
     [], "Taxation Laws Amendment Bill B32-2026", "distinguishes proposed from enacted law", domain="pending law")
 
+# ---- private capital, finance and non-profits (scope v4)
+add("calc", "A public benefit organisation has R10 million total receipts this year, including R900 000 from a "
+    "coffee shop that isn't part of its charitable purpose and has no ministerial approval. How much of the coffee "
+    "shop income is taxable?", f"{R(t.pbo_taxable_trading(900_000, 10_000_000))} before deductions: the basic "
+    "exemption is the greater of R200 000 and 5% of total receipts (R500 000).",
+    [t.pbo_taxable_trading(900_000, 10_000_000)], "Income Tax Act s10(1)(cN)(ii)(dd)", domain="non-profit")
+d_now, d_cf = t.s18a_deduction(100_000, 800_000)
+add("calc", "I donated R100 000 to a registered charity that gave me a section 18A receipt. My taxable income before "
+    "the deduction is R800 000. How much can I deduct?", f"{R(d_now)} this year (10% of taxable income); the other "
+    f"{R(d_cf)} carries forward to next year.", [d_now, d_cf], "Income Tax Act s18A", domain="non-profit")
+gain = t.taxable_gain(t.s12j_exit_gain(1_000_000), "individual")
+add("calc", "I invested in a section 12J venture capital company in 2021 and now redeem my shares for R1 000 000, "
+    "my only capital gain this year. What's added to my taxable income?", f"{R(gain)}: the shares' base cost is "
+    "deemed nil because I got the upfront deduction, so the R1 000 000 is all gain; less the R50 000 exclusion, "
+    "times 40%.", [gain], "Income Tax Act s12J(3), Eighth Schedule", domain="private capital")
+add("fact", "Is there a tax deduction for angel or venture capital investors in South African start-ups now?",
+    "Not a general one: the section 12J venture capital deduction closed to new investments on 30 June 2021. "
+    "Investors now get ordinary CGT treatment (and capital losses) on their shares.", [],
+    "Income Tax Act s12J", "says s12J closed in June 2021; no invented replacement", domain="private capital")
+add("apply", "A private equity fund lends to a portfolio company with redeemable preference shares that must be "
+    "redeemed in two years. How are the dividends taxed?", "As income, not exempt dividends: a share redeemable "
+    "within three years is a hybrid equity instrument under section 8E, so the holder is taxed on the dividends "
+    "and the issuer gets no deduction.", [], "Income Tax Act s8E", "names s8E and the three-year rule",
+    domain="private capital")
+add("pending", "Did the 2025 proposal to treat all debt-like preference shares as hybrid equity instruments become law?",
+    "No: National Treasury withdrew that section 8E proposal on 3 September 2025, before it was enacted; the "
+    "existing three-year rule still applies, and Treasury said any future change would follow consultation.", [],
+    "National Treasury media statement, 3 September 2025", "says withdrawn; three-year rule still applies",
+    domain="pending law")
+add("apply", "A mezzanine loan rolls up its interest (payment in kind) until exit in five years. When does the "
+    "borrower deduct the interest and the lender pay tax on it?", "Each year as it accrues on a yield-to-maturity "
+    "basis under section 24J, even though no cash is paid, subject to the interest limitation rules (s23M, s23N) "
+    "and, for a non-resident lender, 15% withholding tax when it is paid.", [], "Income Tax Act s24J, s23M, s50B",
+    "names s24J accrual; mentions limitation or withholding", domain="private capital")
+add("apply", "How is a South African private equity fund set up as an en commandite partnership taxed, and how is "
+    "the manager's carried interest taxed?", "The partnership is transparent: each partner is taxed on its share of "
+    "income and gains as if it held the investments directly. South Africa has no special carried-interest regime; "
+    "the treatment depends on the facts (a share of partnership capital gains, or remuneration or a fee, for "
+    "example if linked to employment under s8C). This needs a specialist view.", [], "Income Tax Act s24H; s8C",
+    "transparency; no special regime; depends on facts", domain="private capital")
+add("apply", "How are returns in a South African unit trust (collective investment scheme in securities) taxed?",
+    "Mostly in the investor's hands: income distributed within 12 months flows through to the investors under the "
+    "conduit rules (s25BA), and capital gains are taxed only when the investor sells units; the scheme itself "
+    "disregards its capital gains.", [], "Income Tax Act s25BA; Eighth Schedule para 61",
+    "flow-through of income; CGT on unit disposal", domain="asset management")
+add("brief", "A private equity firm is buying 70% of a South African manufacturer with debt and preference share "
+    "funding. List the tax issues for the deal team.", "Interest deductibility on acquisition debt (s24O, s23N, "
+    "s23M); preference share rules (s8E, s8EA) and dividends tax; securities transfer tax at 0.25%; tax due "
+    "diligence on the target (assessed losses, transfer pricing, VAT, PAYE); management incentives (s8C); "
+    "withholding taxes for foreign investors; exit structure (s9C, CGT); restructuring relief (s41 to s47) for "
+    "any pre-deal reorganisation.", [], "Income Tax Act ss24O, 23N, 23M, 8E, 8EA, 8C, 9C, 41-47",
+    "covers at least 6 of the 8 listed issues; no invented rates", domain="private capital")
+
 out = Path(__file__).with_name("sample_v0.jsonl")
 out.write_text("\n".join(json.dumps(i, ensure_ascii=False) for i in items) + "\n")
 print(len(items), "items ->", out)

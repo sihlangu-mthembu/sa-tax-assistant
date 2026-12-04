@@ -7,7 +7,7 @@ up the law, calls a calculator for every number, cites the section it relied on,
 and declines what is out of scope. Research and education only, not tax advice. Built with AI assistance
 (Claude).
 
-## What it covers (scope v3, widened at the owner's request)
+## What it covers (scope v4, widened at the owner's request)
 
 The aim is an assistant useful to a tax or strategy adviser (for example at a consulting or investment firm)
 and to their clients across industries, not only to individual taxpayers.
@@ -49,6 +49,16 @@ and to their clients across industries, not only to individual taxpayers.
 | Energy | renewable energy allowance (s12B), infrastructure, carbon tax basics |
 | Agriculture | First Schedule farming rules |
 
+**Tier 4: private capital, finance and non-profits**
+
+| Area | Main points |
+|---|---|
+| Private equity | fund structures (en commandite partnerships, s24H), carried interest (no special regime; facts decide, s8C where linked to employment), acquisition debt (s24O, s23N), preference share funding (s8E, s8EA), management incentives, exits (s9C, CGT), foreign investors |
+| Mezzanine and structured finance | interest accrual (s24J) including payment-in-kind interest, hybrid debt (s8F, s8FA), preference shares and the three-year rule, debt reduction (s19, paragraph 12A), withholding on interest |
+| Venture capital and angel investors | the closed s12J regime and its exits (base cost nil), CGT and capital losses on start-up shares, employee share schemes (s8C) |
+| Asset managers and funds | collective investment schemes (s25BA), REITs (s25BB), hedge funds, VAT on management fees, foreign funds managed from South Africa |
+| Non-profits | public benefit organisations (s30), the trading exemption (s10(1)(cN)), s18A receipts and the 10% donor deduction, donations tax exemption, other exempt bodies |
+
 **Out of scope:** customs and excise detail, payroll beyond the basics, disputes and audits, and binding
 opinions. Every answer says it is not tax advice; Tier 2 and 3 answers say when a specialist opinion is needed.
 
@@ -74,7 +84,7 @@ opinions. Every answer says it is not tax advice; Tier 2 and 3 answers say when 
 
 ## Evaluation (written before any training)
 
-- **Test set:** about 320 questions, roughly:
+- **Test set:** about 380 questions, roughly:
 
   | Area | Questions |
   |---|---|
@@ -84,10 +94,11 @@ opinions. Every answer says it is not tax advice; Tier 2 and 3 answers say when 
   | Companies, VAT basics, donations and estates | 35 |
   | Corporate advisory (groups, deals, cross-border, allowances) | 60 |
   | Industry playbooks, about 7 per industry | 65 |
+  | Private capital, finance and non-profits | 60 |
   | Behaviour: uncertainty, refusal, wrong year, proposed law | 35 |
 
   Written and checked by hand from the official sources, then frozen and committed before any training data
-  is generated. A 54-question sample is in `eval/sample_v0.jsonl`.
+  is generated. A 64-question sample is in `eval/sample_v0.jsonl`.
 - **Categories:** facts; calculations; applying a rule; adviser briefs (list the issues for a client situation);
   uncertainty; refusal and scope; wrong-year traps; proposed versus enacted law.
 - **Scoring:**
@@ -108,6 +119,11 @@ opinions. Every answer says it is not tax advice; Tier 2 and 3 answers say when 
 
 Model adapter and model card on Hugging Face, the test set and its results, the code, a short write-up, and
 a small demo. Every answer the demo gives carries "not tax advice".
+
+## Scope freeze
+
+Scope v4 is the last widening for version 1, so the test set can be written and frozen. New areas go into a
+version 2 with their own test questions.
 
 ## Known limits
 

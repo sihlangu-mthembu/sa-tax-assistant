@@ -220,3 +220,34 @@ def s23m_limit(adjusted_taxable_income: float, interest_received: float = 0.0,
 def gmt_top_up(jurisdiction_etr: float, excess_profit: float) -> float:
     """Global minimum tax top-up for one jurisdiction: (15% - ETR) x excess profit (after substance carve-out)."""
     return max(0.0, GMT_MIN_RATE - jurisdiction_etr) * max(0.0, excess_profit)
+
+
+# ---------------------------------------------------------------- private capital and non-profits
+PBO_BASIC_EXEMPTION_FLOOR, PBO_BASIC_EXEMPTION_PCT = 200_000, 0.05   # s10(1)(cN)(ii)(dd)
+DONATION_DEDUCTION_PCT = 0.10                                          # s18A: 10% of taxable income
+HYBRID_EQUITY_YEARS = 3                                                # s8E: redemption within 3 years
+
+
+def pbo_taxable_trading(other_trading_receipts: float, total_receipts: float) -> float:
+    """PBO trading receipts that are not integral, occasional or approved: exempt up to the greater of
+    R200 000 and 5% of total receipts; the rest is taxable (before deductions)."""
+    exempt = max(PBO_BASIC_EXEMPTION_FLOOR, PBO_BASIC_EXEMPTION_PCT * total_receipts)
+    return max(0.0, other_trading_receipts - exempt)
+
+
+def s18a_deduction(donations: float, taxable_income_before: float) -> tuple[float, float]:
+    """Deduction for donations to s18A-approved organisations: capped at 10% of taxable income (before the
+    deduction); the excess carries forward. Returns (deductible now, carried forward)."""
+    now = min(donations, DONATION_DEDUCTION_PCT * max(0.0, taxable_income_before))
+    return now, donations - now
+
+
+def s12j_exit_gain(proceeds: float) -> float:
+    """Section 12J venture capital shares: base cost is deemed nil, so the whole proceeds are a capital gain."""
+    return proceeds
+
+
+def is_hybrid_equity_by_redemption(years_to_compulsory_redemption: float) -> bool:
+    """Simplified s8E test: a share redeemable (or puttable) within three years is a hybrid equity instrument,
+    so its dividends are taxed as income. The full section has further limbs."""
+    return years_to_compulsory_redemption <= HYBRID_EQUITY_YEARS

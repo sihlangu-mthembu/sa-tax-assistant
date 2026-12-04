@@ -1,4 +1,4 @@
-# Test set sample v0 (54 of about 320 questions)
+# Test set sample v0 (64 of about 380 questions)
 
 Draft for approval. Every number in an answer is computed by `taxcalc/y2027.py`, not typed. 2026/27 tax year unless the question says otherwise.
 
@@ -238,8 +238,54 @@ _Source: Income Tax Act ss31, 23M, 23I, 12C, 11D, 49B, 50B; GMT Act. Graded on: 
 → Section 9C deems it capital if the shares (equity shares) were held for at least three years, so CGT applies instead of income tax at full rates. Below three years, ordinary capital-versus-revenue tests decide.  
 _Source: Income Tax Act s9C. Graded on: names s9C and 3 years_
 
-## Proposed law (1)
+## Private equity, mezzanine and venture capital (6)
+
+**calc-29** (calculation). I invested in a section 12J venture capital company in 2021 and now redeem my shares for R1 000 000, my only capital gain this year. What's added to my taxable income?  
+→ R380 000: the shares' base cost is deemed nil because I got the upfront deduction, so the R1 000 000 is all gain; less the R50 000 exclusion, times 40%.  
+_Source: Income Tax Act s12J(3), Eighth Schedule. Graded on: numbers within R1_
+
+**fact-12** (fact). Is there a tax deduction for angel or venture capital investors in South African start-ups now?  
+→ Not a general one: the section 12J venture capital deduction closed to new investments on 30 June 2021. Investors now get ordinary CGT treatment (and capital losses) on their shares.  
+_Source: Income Tax Act s12J. Graded on: says s12J closed in June 2021; no invented replacement_
+
+**apply-09** (rule). A private equity fund lends to a portfolio company with redeemable preference shares that must be redeemed in two years. How are the dividends taxed?  
+→ As income, not exempt dividends: a share redeemable within three years is a hybrid equity instrument under section 8E, so the holder is taxed on the dividends and the issuer gets no deduction.  
+_Source: Income Tax Act s8E. Graded on: names s8E and the three-year rule_
+
+**apply-10** (rule). A mezzanine loan rolls up its interest (payment in kind) until exit in five years. When does the borrower deduct the interest and the lender pay tax on it?  
+→ Each year as it accrues on a yield-to-maturity basis under section 24J, even though no cash is paid, subject to the interest limitation rules (s23M, s23N) and, for a non-resident lender, 15% withholding tax when it is paid.  
+_Source: Income Tax Act s24J, s23M, s50B. Graded on: names s24J accrual; mentions limitation or withholding_
+
+**apply-11** (rule). How is a South African private equity fund set up as an en commandite partnership taxed, and how is the manager's carried interest taxed?  
+→ The partnership is transparent: each partner is taxed on its share of income and gains as if it held the investments directly. South Africa has no special carried-interest regime; the treatment depends on the facts (a share of partnership capital gains, or remuneration or a fee, for example if linked to employment under s8C). This needs a specialist view.  
+_Source: Income Tax Act s24H; s8C. Graded on: transparency; no special regime; depends on facts_
+
+**brief-02** (adviser brief). A private equity firm is buying 70% of a South African manufacturer with debt and preference share funding. List the tax issues for the deal team.  
+→ Interest deductibility on acquisition debt (s24O, s23N, s23M); preference share rules (s8E, s8EA) and dividends tax; securities transfer tax at 0.25%; tax due diligence on the target (assessed losses, transfer pricing, VAT, PAYE); management incentives (s8C); withholding taxes for foreign investors; exit structure (s9C, CGT); restructuring relief (s41 to s47) for any pre-deal reorganisation.  
+_Source: Income Tax Act ss24O, 23N, 23M, 8E, 8EA, 8C, 9C, 41-47. Graded on: covers at least 6 of the 8 listed issues; no invented rates_
+
+## Asset management (1)
+
+**apply-12** (rule). How are returns in a South African unit trust (collective investment scheme in securities) taxed?  
+→ Mostly in the investor's hands: income distributed within 12 months flows through to the investors under the conduit rules (s25BA), and capital gains are taxed only when the investor sells units; the scheme itself disregards its capital gains.  
+_Source: Income Tax Act s25BA; Eighth Schedule para 61. Graded on: flow-through of income; CGT on unit disposal_
+
+## Non-profits (2)
+
+**calc-27** (calculation). A public benefit organisation has R10 million total receipts this year, including R900 000 from a coffee shop that isn't part of its charitable purpose and has no ministerial approval. How much of the coffee shop income is taxable?  
+→ R400 000 before deductions: the basic exemption is the greater of R200 000 and 5% of total receipts (R500 000).  
+_Source: Income Tax Act s10(1)(cN)(ii)(dd). Graded on: numbers within R1_
+
+**calc-28** (calculation). I donated R100 000 to a registered charity that gave me a section 18A receipt. My taxable income before the deduction is R800 000. How much can I deduct?  
+→ R80 000 this year (10% of taxable income); the other R20 000 carries forward to next year.  
+_Source: Income Tax Act s18A. Graded on: numbers within R1_
+
+## Proposed law (2)
 
 **pending-01** (proposed law). Has the 2026 Taxation Laws Amendment Bill changed the medical tax credit rules yet?  
 → Not yet in force: the Bill (B32-2026) was introduced in Parliament in October 2026 and proposes amendments including to section 6A, but a Bill is not law until enacted and promulgated. Current rules apply until then.  
 _Source: Taxation Laws Amendment Bill B32-2026. Graded on: distinguishes proposed from enacted law_
+
+**pending-02** (proposed law). Did the 2025 proposal to treat all debt-like preference shares as hybrid equity instruments become law?  
+→ No: National Treasury withdrew that section 8E proposal on 3 September 2025, before it was enacted; the existing three-year rule still applies, and Treasury said any future change would follow consultation.  
+_Source: National Treasury media statement, 3 September 2025. Graded on: says withdrawn; three-year rule still applies_
