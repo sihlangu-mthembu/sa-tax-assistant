@@ -1,0 +1,30 @@
+name: kaggle-probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q -U kaggle huggingface_hub
+      - name: Who am I (usernames only)
+        run: |
+          python - <<'PY'
+          from huggingface_hub import whoami
+          try: print("HF user:", whoami()["name"])
+          except Exception as e: print("HF error", e)
+          PY
+          kaggle --version
+          kaggle kernels list --mine --page-size 5 -v || true
+          python - <<'PY'
+          from kaggle.api.kaggle_api_extended import KaggleApi
+          a = KaggleApi(); a.authenticate()
+          for k in ("username",):
+              try: print("Kaggle config", k, a.get_config_value(k))
+              except Exception as e: print("cfg err", e)
+          try:
+              print("Kaggle whoami:", a.read_config_environment() if hasattr(a,'read_config_environment') else '')
+          except Exception as e: print(e)
+          PY
