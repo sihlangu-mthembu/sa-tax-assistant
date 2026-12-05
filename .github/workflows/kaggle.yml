@@ -13,6 +13,9 @@ on:
       suffix:
         description: "optional slug suffix for parallel runs"
         default: ""
+      attach:
+        description: "true = don't push; wait for the kernel already running under this slug and collect its output"
+        default: "false"
 permissions:
   contents: write
 jobs:
@@ -29,6 +32,7 @@ jobs:
         env:
           KERNEL_CONFIG: ${{ inputs.config }}
           KERNEL_SUFFIX: ${{ inputs.suffix }}
+          KERNEL_ATTACH: ${{ inputs.attach }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

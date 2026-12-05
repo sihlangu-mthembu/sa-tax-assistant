@@ -26,7 +26,10 @@ def sh(args, timeout=120):
 
 
 acc = os.environ.get("KAGGLE_ACCELERATOR", "NvidiaTeslaT4")
-print(sh(["kaggle", "kernels", "push", "-p", str(folder), "--accelerator", acc], 300), flush=True)
+if os.environ.get("KERNEL_ATTACH", "").lower() in ("1", "true", "yes"):
+    print("attach mode: not pushing; waiting for the kernel already running as", kid, flush=True)
+else:
+    print(sh(["kaggle", "kernels", "push", "-p", str(folder), "--accelerator", acc], 300), flush=True)
 t0 = time.time()
 status = ""
 while time.time() - t0 < timeout * 60:
