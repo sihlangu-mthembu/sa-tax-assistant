@@ -67,7 +67,7 @@ def score_file(path: Path, present_only: bool = False) -> dict:
 
 
 def table() -> None:
-    runs = sorted(RES.glob("*__*.json"))
+    runs = [f for f in sorted(RES.glob("*__*.json")) if "summary" in json.loads(f.read_text())]
     lines = ["# Results on the frozen test set (v1, 338 questions)", "",
              "Overall = mean item score: key figures checked automatically (all must be within R1), written answers "
              "marked 0 / 0.5 / 1 by a judge model against the reference and rubric.", "",

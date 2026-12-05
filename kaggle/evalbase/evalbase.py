@@ -32,6 +32,8 @@ def pip(*pkgs):
 
 
 pip("rank_bm25", "transformers>=4.56", "accelerate", "peft")
+# Kaggle ships torchao 0.10, which recent PEFT refuses to load next to LoRA; we don't use it.
+subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "torchao"], check=False)
 B = find_bundle()
 sys.path.insert(0, str(B))
 print("bundle", B, os.listdir(B))
@@ -51,7 +53,7 @@ if tok.pad_token is None:
 model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float16, device_map="auto" if CONFIG.get("device_map_auto") else {"": 0})
 if ADAPTER:
     from peft import PeftModel
-    model = PeftModel.from_pretrained(model, ADAPTER)
+    model = PeftModel.from_pretrained(model, ADAPTER).merge_and_unload()  # merged: same speed as the base model
 model.eval()
 print("loaded", MODEL, "adapter", ADAPTER, torch.cuda.memory_allocated() / 1e9, "GB")
 

@@ -147,6 +147,7 @@ json.dump({"model": MODEL, "epochs": EPOCHS, "lr": LR, "examples": len(data), "l
 del model, trainer
 torch.cuda.empty_cache()
 
+subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "torchao"], check=False)  # PEFT rejects Kaggle's torchao 0.10
 if not CONFIG.get("eval", True):  # plan B: train only; evaluate the adapter in a separate evalbase kernel
     print("eval skipped (CONFIG eval=false)"); raise SystemExit(0)
 

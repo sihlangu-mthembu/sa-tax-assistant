@@ -1,0 +1,36 @@
+name: hf-upload
+# Uploads the LoRA adapter saved by a Kaggle training run (from that run's artifact) to Hugging Face.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "GitHub run id of the kaggle.yml training run", required: true }
+      public: { description: "make the Hugging Face repo public", default: "false" }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: kernel_output
+      - run: |
+          pip install -q huggingface_hub
+          python - <<'PY'
+          import glob, os
+          from huggingface_hub import HfApi
+          ad = glob.glob("kernel_output/**/adapter", recursive=True)
+          if not ad:
+              raise SystemExit("no adapter in the artifact")
+          api, repo = HfApi(), "EmperiusG/sa-tax-assistant-lora"
+          api.create_repo(repo, exist_ok=True, private=True)
+          api.upload_folder(folder_path=ad[0], repo_id=repo, commit_message="Adapter from Kaggle training run ${{ inputs.run_id }}")
+          if "${{ inputs.public }}" == "true":
+              api.update_repo_settings(repo_id=repo, private=False)
+          print("uploaded to", repo, "public" if "${{ inputs.public }}" == "true" else "private")
+          PY
