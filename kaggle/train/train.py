@@ -147,6 +147,9 @@ json.dump({"model": MODEL, "epochs": EPOCHS, "lr": LR, "examples": len(data), "l
 del model, trainer
 torch.cuda.empty_cache()
 
+if not CONFIG.get("eval", True):  # plan B: train only; evaluate the adapter in a separate evalbase kernel
+    print("eval skipped (CONFIG eval=false)"); raise SystemExit(0)
+
 # ---- evaluate the fine-tuned model with tools (same settings as the baseline run)
 from harness import agent  # noqa: E402
 from harness.retrieval import Search  # noqa: E402
