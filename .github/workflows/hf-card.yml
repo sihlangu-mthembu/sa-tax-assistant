@@ -1,0 +1,13 @@
+name: hf-card
+# Publishes results/MODEL_CARD.md as the README of the Hugging Face model repo.
+on: workflow_dispatch
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q huggingface_hub
+          python -c "from huggingface_hub import HfApi; HfApi().upload_file(path_or_fileobj='results/MODEL_CARD.md', path_in_repo='README.md', repo_id='EmperiusG/sa-tax-assistant-lora', commit_message='Model card with test results'); print('model card uploaded')"

@@ -55,7 +55,7 @@ def main():
     if log:
         L += ["", "## Training", "", f"- Examples: {log.get('examples')}; epochs: {log.get('epochs')}; learning rate: "
               f"{log.get('lr')}; QLoRA r=16, alpha=32, all attention and MLP projections; loss on assistant turns only.",
-              "- Hardware: Kaggle, 2 x NVIDIA T4 (free tier)."]
+              "- Hardware: Kaggle free tier, one NVIDIA T4 (16 GB), about 11 hours."]
         losses = [x["loss"] for x in log.get("log", []) if "loss" in x]
         if losses:
             L.append(f"- Training loss: {losses[0]:.3f} at the start, {losses[-1]:.3f} at the end.")
