@@ -22,6 +22,49 @@ Full breakdown and method: [results/REPORT.md](results/REPORT.md).
 - **Judge:** Gemini 3.1 Flash-Lite marks written answers against expert references and rubrics; figures are checked by code.
 - **Pipeline:** everything runs from GitHub Actions on free Kaggle GPUs (`kaggle.yml`, `eval.yml`).
 
+## Serving: vLLM behind a LiteLLM router
+
+The fine-tuned model is served with **vLLM** (0.35, LoRA adapter applied at serving time, one OpenAI-compatible server
+per T4 GPU) behind a **LiteLLM Router** that spreads requests across the two servers with retries
+([`kaggle/vllm/vllm_eval.py`](kaggle/vllm/vllm_eval.py), [`results/serving__vllm.json`](results/serving__vllm.json)).
+Same agent loop, tools and frozen test as the transformers run:
+
+| Engine (2x Kaggle T4) | 338 questions | All key figures right | Answers identical to the transformers run |
+|---|---|---|---|
+| transformers `generate`, batch 4 | 2,087 s | 85.6% | - |
+| **vLLM + LiteLLM Router**, 24 requests in flight | **864 s (2.4x faster)** | **85.6%** | 318 of 338 |
+
+875 model calls (449 / 426 per server), 45 output tokens/s overall, median call 21 s (p95 45 s) while 24 requests
+share two T4s.
+
+## Retrieval: what helped, what did not
+
+[`eval/retrieval_eval.py`](eval/retrieval_eval.py) compares retrieval methods on the frozen test set. Relevance is decided
+by code: a passage counts when it prints every figure the expected answer needs (35 questions qualify; calculated
+answers appear in no document). 1,126 passages, CPU only ([`results/retrieval.json`](results/retrieval.json)):
+
+| Method | Top result relevant | Relevant in top 10 | MRR@10 | Time per query |
+|---|---|---|---|---|
+| Keyword (BM25) | 25.7% | 57.1% | 0.371 | 3 ms |
+| Vector (bge-small-en-v1.5) | 25.7% | 57.1% | 0.355 | 23 ms |
+| **Hybrid: BM25 + vector, reciprocal rank fusion (used)** | **37.1%** | **62.9%** | **0.456** | 27 ms |
+| Hybrid + cross-encoder reranker (bge-reranker-base) | 28.6% | 54.3% | 0.377 | 14.7 s |
+| Qdrant: vector (HNSW) | 25.7% | 57.1% | 0.355 | 29 ms |
+| Qdrant: hybrid (BM25 sparse + vector, fused in Qdrant) | 34.3% | 62.9% | 0.432 | 28 ms |
+
+Hybrid beats either method alone. The reranker made results worse here and is hundreds of times slower on CPU, so it
+is not used. Qdrant reproduces the vector results exactly; its built-in hybrid is close to ours (different BM25
+tokeniser). 35 questions is a small sample; the differences of one or two questions are within noise.
+
+## Experiment tracking
+
+[`results/mlflow/mlflow.db`](results/mlflow/) is an MLflow experiment: the fine-tune's settings and loss curve, and a
+child run per evaluated system (base, fine-tuned, fine-tuned on vLLM) and for the retrieval benchmark
+([`eval/mlflow_track.py`](eval/mlflow_track.py)). The completed training run was imported from its log; new training runs
+report to MLflow directly. Open it with `mlflow ui --backend-store-uri sqlite:///results/mlflow/mlflow.db`.
+
+![MLflow: training run](results/mlflow/mlflow-training-run.png)
+
 The test set was frozen before any training data existed ([eval/FROZEN.md](eval/FROZEN.md)); scope in [SCOPE.md](SCOPE.md).
 
 | Path | What |

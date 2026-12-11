@@ -1,0 +1,37 @@
+{
+ "ok": true,
+ "serving_path": "vllm LoRA (adapter applied at serving time)",
+ "vllm": "0.35.0",
+ "gpus": [
+  "Tesla T4",
+  "Tesla T4"
+ ],
+ "questions": 338,
+ "wall_seconds": 864,
+ "model_calls": 875,
+ "input_tokens": 1905174,
+ "output_tokens": 38918,
+ "output_tokens_per_second": 45.0,
+ "call_latency_s": {
+  "p50": 21.43,
+  "p95": 45.1
+ },
+ "calls_per_server": {
+  "http://127.0.0.1:8001/v1": 426,
+  "http://127.0.0.1:8000/v1": 449
+ },
+ "router": "LiteLLM Router, least-busy, 2 retries",
+ "parallel_requests": 24,
+ "baseline": {
+  "engine": "transformers generate (merged adapter), 2 model copies on 2x T4, batch 4",
+  "wall_seconds": 2087,
+  "source": "GitHub Actions run 47542272049 (kaggle evalbase, Dec 5 2026)"
+ },
+ "figures_all_correct": {
+  "vllm": 0.8564,
+  "transformers": 0.8564,
+  "figure_items": 195
+ },
+ "identical_answers": "318 of 338",
+ "speedup": 2.42
+}
