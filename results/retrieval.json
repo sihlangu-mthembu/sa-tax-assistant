@@ -1,0 +1,64 @@
+{
+ "passages": 1126,
+ "questions_total": 338,
+ "questions_labelled": 35,
+ "relevance_rule": "passage contains every expected figure (>= 1000) of the question; at most 8 such passages",
+ "k": 10,
+ "methods": {
+  "keyword (BM25)": {
+   "hit@1": 0.257,
+   "hit@5": 0.543,
+   "hit@10": 0.571,
+   "mrr@10": 0.371,
+   "median_ms_per_query": 2.3
+  },
+  "vector (BAAI/bge-small-en-v1.5)": {
+   "hit@1": 0.257,
+   "hit@5": 0.514,
+   "hit@10": 0.571,
+   "mrr@10": 0.355,
+   "median_ms_per_query": 13.6
+  },
+  "hybrid (BM25 + vector, RRF)": {
+   "hit@1": 0.371,
+   "hit@5": 0.543,
+   "hit@10": 0.629,
+   "mrr@10": 0.456,
+   "median_ms_per_query": 17.1
+  },
+  "hybrid + reranker (BAAI/bge-reranker-base, top 30)": {
+   "hit@1": 0.286,
+   "hit@5": 0.514,
+   "hit@10": 0.543,
+   "mrr@10": 0.377,
+   "median_ms_per_query": 7412.2
+  }
+ },
+ "examples": [
+  {
+   "question": "What is the primary rebate for individuals for the 2026/27 tax year?",
+   "expected_figures": [
+    17820
+   ],
+   "top_passage": "sars-budget-2026-faq#8",
+   "top_is_relevant": true
+  },
+  {
+   "question": "I'm 68. Below what income do I not have to pay any income tax this tax year (2026/27)?",
+   "expected_figures": [
+    153250
+   ],
+   "top_passage": "sars-budget-2026-faq#8",
+   "top_is_relevant": true
+  },
+  {
+   "question": "How much local interest can someone under 65 earn tax-free per year?",
+   "expected_figures": [
+    23800
+   ],
+   "top_passage": "card:interest-dividends#0",
+   "top_is_relevant": true
+  }
+ ],
+ "hardware": "GitHub Actions runner, CPU only"
+}
