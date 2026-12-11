@@ -11,15 +11,20 @@ jobs:
   retrieval:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    services:
+      qdrant:
+        image: qdrant/qdrant:latest
+        ports: ["6333:6333"]
     env:
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      QDRANT_URL: http://localhost:6333
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q rank_bm25 numpy sentence-transformers==5.1.1 kaggle six
+          pip install -q rank_bm25 numpy sentence-transformers==5.1.1 kaggle six qdrant-client==1.20.0 fastembed==0.9.1
       - name: Corpus from the Kaggle bundle
         run: |
           kaggle datasets download sihlangumthembu/sa-tax-bundle -p /tmp/b --unzip
