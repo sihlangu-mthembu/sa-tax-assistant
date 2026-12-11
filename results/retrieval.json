@@ -10,28 +10,42 @@
    "hit@5": 0.543,
    "hit@10": 0.571,
    "mrr@10": 0.371,
-   "median_ms_per_query": 2.3
+   "median_ms_per_query": 3.2
   },
   "vector (BAAI/bge-small-en-v1.5)": {
    "hit@1": 0.257,
    "hit@5": 0.514,
    "hit@10": 0.571,
    "mrr@10": 0.355,
-   "median_ms_per_query": 13.6
+   "median_ms_per_query": 22.6
   },
   "hybrid (BM25 + vector, RRF)": {
    "hit@1": 0.371,
    "hit@5": 0.543,
    "hit@10": 0.629,
    "mrr@10": 0.456,
-   "median_ms_per_query": 17.1
+   "median_ms_per_query": 27.2
   },
   "hybrid + reranker (BAAI/bge-reranker-base, top 30)": {
    "hit@1": 0.286,
    "hit@5": 0.514,
    "hit@10": 0.543,
    "mrr@10": 0.377,
-   "median_ms_per_query": 7412.2
+   "median_ms_per_query": 14682.7
+  },
+  "Qdrant: vector (HNSW index)": {
+   "hit@1": 0.257,
+   "hit@5": 0.514,
+   "hit@10": 0.571,
+   "mrr@10": 0.355,
+   "median_ms_per_query": 28.9
+  },
+  "Qdrant: hybrid (BM25 sparse + vector, fused in Qdrant with RRF)": {
+   "hit@1": 0.343,
+   "hit@5": 0.571,
+   "hit@10": 0.629,
+   "mrr@10": 0.432,
+   "median_ms_per_query": 28.1
   }
  },
  "examples": [
@@ -60,5 +74,6 @@
    "top_is_relevant": true
   }
  ],
- "hardware": "GitHub Actions runner, CPU only"
+ "hardware": "GitHub Actions runner, CPU only",
+ "qdrant_server": "1.20.3"
 }
