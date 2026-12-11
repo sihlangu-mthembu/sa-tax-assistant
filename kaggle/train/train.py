@@ -107,9 +107,20 @@ model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05,
 model.print_trainable_parameters()
 import inspect, math  # noqa: E402
 _steps = math.ceil(len(data) / 8) * EPOCHS
+# Experiment tracking: the run's parameters and loss curve go to an MLflow store saved with the kernel output.
+REPORT_TO = []
+if CONFIG.get("mlflow", True):
+    try:
+        import mlflow  # noqa: F401
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "mlflow-skinny"], check=False)
+    os.environ.setdefault("MLFLOW_TRACKING_URI", "file:/kaggle/working/mlruns")
+    os.environ.setdefault("MLFLOW_EXPERIMENT_NAME", "sa-tax-assistant")
+    os.environ.setdefault("MLFLOW_DISABLE_TELEMETRY", "true")
+    REPORT_TO = ["mlflow"]
 _want = dict(output_dir="/kaggle/working/ckpt", per_device_train_batch_size=1, gradient_accumulation_steps=8,
              num_train_epochs=EPOCHS, learning_rate=LR, lr_scheduler_type="cosine", warmup_ratio=0.03,
-             logging_steps=10, save_strategy="no", fp16=True, gradient_checkpointing=True, report_to=[],
+             logging_steps=10, save_strategy="no", fp16=True, gradient_checkpointing=True, report_to=REPORT_TO,
              group_by_length=True, optim="paged_adamw_8bit", seed=7)
 _ok = set(inspect.signature(TrainingArguments.__init__).parameters)
 if "warmup_ratio" not in _ok:  # transformers 5 dropped warmup_ratio: same 3% warm-up as steps
