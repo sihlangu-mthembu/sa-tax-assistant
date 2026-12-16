@@ -9,10 +9,11 @@ uncertainty and declines what is out of scope. **Research and education only, no
 | System | Overall | All key figures right | Written answers (judge) | Cites a right section |
 |---|---|---|---|---|
 | Qwen3.5-4B alone (figure questions only) | n/a | 19.0% | n/a | 3.3% |
-| Qwen3.5-4B + retrieval + calculator *(affected by OOM bug — see note)* | 52.7% | 70.8% | 27.6% | 33.0% |
-| **Fine-tuned (this project) + retrieval + calculator** | **78.4%** | **85.6%** | **66.1%** | **55.8%** |
+| Qwen3.5-4B + retrieval + calculator *(clean vLLM rerun, 0 OOM blanks)* | **72.9%** | **76.4%** | **67.8%** | **48.8%** |
+| **Fine-tuned (this project) + retrieval + calculator** *(same vLLM engine)* | **78.6%** | **85.6%** | **66.4%** | **55.8%** |
+| *Earlier published base run (affected by 111 OOM blanks — superseded)* | *52.7%* | *70.8%* | *27.6%* | *33.0%* |
 
-> **Correction (16 Dec 2026):** The published 25.7-point fine-tuning gain (52.7% → 78.4%) is overstated. **111 of the 338 baseline answers are blank** due to an out-of-memory retry bug (`kaggle/evalbase/evalbase.py:100`), accounting for **20.0 of the 25.7 points**. On the 227 questions the baseline answered, the gap is 8.6 points (78.4% vs 87.0%), though those are likely easier questions. The true fine-tuning gain awaits a clean baseline rerun on the same engine. Full analysis: [sa-tax-rag-vs-finetune/RESULTS.md](https://github.com/sihlangu-mthembu/sa-tax-rag-vs-finetune/blob/main/RESULTS.md).
+> **Settled fine-tuning gain (16 Dec 2026):** Rerunning both models on the same vLLM engine (`max_model_len=16384`, 0 OOM blanks) puts the true overall gain at **+5.6 points** (**72.9% → 78.6%**), not the earlier +25.7 points inflated by 111 OOM blank answers (`kaggle/evalbase/evalbase.py:100`). Fine-tuning delivered strong real gains on calculation discipline and conduct (`calc` 77.1% → 92.6%, `refuse` 70.0% → 100%, `uncertain` 59.1% → 77.3%, `year` 87.5% → 100%, citations 48.8% → 55.8%), while regressing on open-ended synthesis and factual recall (`brief` 42.9% → 0.0%, `fact` 74.3% → 64.3%, `pending` 100% → 85.7%, `apply` 67.1% → 63.8%). Full breakdown: [results/RESULTS.md](results/RESULTS.md) and [sa-tax-rag-vs-finetune/RESULTS.md](https://github.com/sihlangu-mthembu/sa-tax-rag-vs-finetune/blob/main/RESULTS.md).
 
 Biggest gains: refusing improper requests 60% → 100%, catching wrong-tax-year questions 25% → 100%, flagging
 uncertainty 18% → 77%, applying a rule 24% → 63%. Weak spot: long multi-issue adviser briefs, 0 of 7 for both.
