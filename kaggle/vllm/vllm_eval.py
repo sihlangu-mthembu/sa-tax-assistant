@@ -11,7 +11,8 @@ from pathlib import Path
 
 BASE = CONFIG.get("model", "Qwen/Qwen3.5-4B")
 ADAPTER = CONFIG.get("adapter", "EmperiusG/sa-tax-assistant-lora")
-TAG = CONFIG.get("tag", "qwen35-4b-sa-tax-ft-vllm")
+USE_ADAPTER = bool(CONFIG.get("use_adapter", True)) and bool(ADAPTER)
+TAG = CONFIG.get("tag", "qwen35-4b-sa-tax-ft-vllm" if USE_ADAPTER else "qwen35-4b-base-vllm")
 LIMIT = CONFIG.get("limit")
 PAR = CONFIG.get("parallel", 24)
 OUT = Path("/kaggle/working")
@@ -86,32 +87,42 @@ def tail(gpu, n=40):
 gpus = list(range(max(1, torch.cuda.device_count())))[:2]
 ports = [8000 + g for g in gpus]
 path, served = None, None
-# 1) vLLM's own LoRA support: base weights + adapter applied per request
-lora_args = ["--model", BASE, "--enable-lora", "--max-lora-rank", "16", "--lora-modules", f"sa-tax={ADAPTER}",
-             "--served-model-name", "base"]
-procs = [start(g, p, lora_args) for g, p in zip(gpus, ports)]
-if all(wait(p, pr) for p, pr in zip(ports, procs)):
-    path, served = "vllm LoRA (adapter applied at serving time)", "sa-tax"
-else:
-    note("LoRA serving failed:\n" + tail(gpus[0]))
-    for pr in procs:
-        pr.kill()
-    time.sleep(15)
-    # 2) merge the adapter into the base weights with PEFT, then serve the merged model
-    from peft import PeftModel  # noqa: E402
-    from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
-    m = AutoModelForCausalLM.from_pretrained(BASE, dtype=torch.float16, device_map={"": "cpu"})
-    m = PeftModel.from_pretrained(m, ADAPTER).merge_and_unload()
-    m.save_pretrained(OUT / "merged", safe_serialization=True)
-    AutoTokenizer.from_pretrained(BASE).save_pretrained(OUT / "merged")
-    del m
-    procs = [start(g, p, ["--model", str(OUT / "merged"), "--served-model-name", "sa-tax"]) for g, p in zip(gpus, ports)]
+if not USE_ADAPTER:
+    base_args = ["--model", BASE, "--served-model-name", "base"]
+    procs = [start(g, p, base_args) for g, p in zip(gpus, ports)]
     if all(wait(p, pr) for p, pr in zip(ports, procs)):
-        path, served = "merged weights (adapter merged with PEFT, served by vLLM)", "sa-tax"
+        path, served = "vllm base model (no LoRA adapter)", "base"
     else:
-        note("merged serving failed:\n" + tail(gpus[0]))
+        note("base model serving failed:\n" + tail(gpus[0]))
         json.dump({"ok": False, "log": LOG}, open(OUT / "serving__vllm.json", "w"), indent=1)
         raise SystemExit(1)
+else:
+    # 1) vLLM's own LoRA support: base weights + adapter applied per request
+    lora_args = ["--model", BASE, "--enable-lora", "--max-lora-rank", "16", "--lora-modules", f"sa-tax={ADAPTER}",
+                 "--served-model-name", "base"]
+    procs = [start(g, p, lora_args) for g, p in zip(gpus, ports)]
+    if all(wait(p, pr) for p, pr in zip(ports, procs)):
+        path, served = "vllm LoRA (adapter applied at serving time)", "sa-tax"
+    else:
+        note("LoRA serving failed:\n" + tail(gpus[0]))
+        for pr in procs:
+            pr.kill()
+        time.sleep(15)
+        # 2) merge the adapter into the base weights with PEFT, then serve the merged model
+        from peft import PeftModel  # noqa: E402
+        from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
+        m = AutoModelForCausalLM.from_pretrained(BASE, dtype=torch.float16, device_map={"": "cpu"})
+        m = PeftModel.from_pretrained(m, ADAPTER).merge_and_unload()
+        m.save_pretrained(OUT / "merged", safe_serialization=True)
+        AutoTokenizer.from_pretrained(BASE).save_pretrained(OUT / "merged")
+        del m
+        procs = [start(g, p, ["--model", str(OUT / "merged"), "--served-model-name", "sa-tax"]) for g, p in zip(gpus, ports)]
+        if all(wait(p, pr) for p, pr in zip(ports, procs)):
+            path, served = "merged weights (adapter merged with PEFT, served by vLLM)", "sa-tax"
+        else:
+            note("merged serving failed:\n" + tail(gpus[0]))
+            json.dump({"ok": False, "log": LOG}, open(OUT / "serving__vllm.json", "w"), indent=1)
+            raise SystemExit(1)
 note("serving path:", path)
 
 # LiteLLM Router: one logical model, one deployment per GPU server, least-busy routing, retries
@@ -159,8 +170,10 @@ out_tok = sum(c["in"] for c in CALLS), sum(c["out"] for c in CALLS)
 by_server = {}
 for c in CALLS:
     by_server[c["api_base"]] = by_server.get(c["api_base"], 0) + 1
-summary = {"ok": True, "serving_path": path, "vllm": vllm.__version__, "gpus": [torch.cuda.get_device_name(i) for i in gpus],
-           "questions": len(tests), "wall_seconds": round(wall), "model_calls": len(CALLS),
+empty_answers = sum(1 for r in res if not (r.get("answer") or "").strip())
+summary = {"ok": True, "serving_path": path, "tag": TAG, "use_adapter": USE_ADAPTER, "vllm": vllm.__version__,
+           "gpus": [torch.cuda.get_device_name(i) for i in gpus],
+           "questions": len(tests), "empty_answers": empty_answers, "wall_seconds": round(wall), "model_calls": len(CALLS),
            "input_tokens": out_tok[0], "output_tokens": out_tok[1],
            "output_tokens_per_second": round(out_tok[1] / wall, 1),
            "call_latency_s": {"p50": round(statistics.median(lat), 2), "p95": round(lat[int(0.95 * (len(lat) - 1))], 2)},

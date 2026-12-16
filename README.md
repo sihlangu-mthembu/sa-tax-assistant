@@ -9,8 +9,10 @@ uncertainty and declines what is out of scope. **Research and education only, no
 | System | Overall | All key figures right | Written answers (judge) | Cites a right section |
 |---|---|---|---|---|
 | Qwen3.5-4B alone (figure questions only) | n/a | 19.0% | n/a | 3.3% |
-| Qwen3.5-4B + retrieval + calculator | 52.7% | 70.8% | 27.6% | 33.0% |
+| Qwen3.5-4B + retrieval + calculator *(affected by OOM bug — see note)* | 52.7% | 70.8% | 27.6% | 33.0% |
 | **Fine-tuned (this project) + retrieval + calculator** | **78.4%** | **85.6%** | **66.1%** | **55.8%** |
+
+> **Correction (16 Dec 2026):** The published 25.7-point fine-tuning gain (52.7% → 78.4%) is overstated. **111 of the 338 baseline answers are blank** due to an out-of-memory retry bug (`kaggle/evalbase/evalbase.py:100`), accounting for **20.0 of the 25.7 points**. On the 227 questions the baseline answered, the gap is 8.6 points (78.4% vs 87.0%), though those are likely easier questions. The true fine-tuning gain awaits a clean baseline rerun on the same engine. Full analysis: [sa-tax-rag-vs-finetune/RESULTS.md](https://github.com/sihlangu-mthembu/sa-tax-rag-vs-finetune/blob/main/RESULTS.md).
 
 Biggest gains: refusing improper requests 60% → 100%, catching wrong-tax-year questions 25% → 100%, flagging
 uncertainty 18% → 77%, applying a rule 24% → 63%. Weak spot: long multi-issue adviser briefs, 0 of 7 for both.
@@ -45,16 +47,14 @@ answers appear in no document). 1,126 passages, CPU only ([`results/retrieval.js
 
 | Method | Top result relevant | Relevant in top 10 | MRR@10 | Time per query |
 |---|---|---|---|---|
-| Keyword (BM25) | 25.7% | 57.1% | 0.371 | 3 ms |
+| Keyword (BM25) *(used in all evaluation runs)* | 25.7% | 57.1% | 0.371 | 3 ms |
 | Vector (bge-small-en-v1.5) | 25.7% | 57.1% | 0.355 | 23 ms |
-| **Hybrid: BM25 + vector, reciprocal rank fusion (used)** | **37.1%** | **62.9%** | **0.456** | 27 ms |
+| **Hybrid: BM25 + vector, reciprocal rank fusion** *(benchmark winner; not yet wired into eval runs)* | **37.1%** | **62.9%** | **0.456** | 27 ms |
 | Hybrid + cross-encoder reranker (bge-reranker-base) | 28.6% | 54.3% | 0.377 | 14.7 s |
 | Qdrant: vector (HNSW) | 25.7% | 57.1% | 0.355 | 29 ms |
 | Qdrant: hybrid (BM25 sparse + vector, fused in Qdrant) | 34.3% | 62.9% | 0.432 | 28 ms |
 
-Hybrid beats either method alone. The reranker made results worse here and is hundreds of times slower on CPU, so it
-is not used. Qdrant reproduces the vector results exactly; its built-in hybrid is close to ours (different BM25
-tokeniser). 35 questions is a small sample; the differences of one or two questions are within noise.
+Hybrid beat either method alone on the offline benchmark, but every published evaluation run calls `Search()` with no dense model (BM25 only). The reranker made results worse here and is hundreds of times slower on CPU, so it is not used. Qdrant reproduces the vector results exactly; its built-in hybrid is close to ours (different BM25 tokeniser). 35 questions is a small sample; the differences of one or two questions are within noise.
 
 ## Experiment tracking
 

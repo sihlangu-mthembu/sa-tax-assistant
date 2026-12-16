@@ -18,8 +18,10 @@ cites the section it relied on, says when it isn't sure, and declines improper o
 
 | System | Overall | All key figures right |
 |---|---|---|
-| Base model + retrieval + calculator | 52.7% | 70.8% |
+| Base model + retrieval + calculator *(affected by OOM bug — see note)* | 52.7% | 70.8% |
 | **This adapter** + retrieval + calculator | **78.4%** | **85.6%** |
+
+> **Correction (16 Dec 2026):** The published 25.7-point fine-tuning gain (52.7% → 78.4%) is overstated. **111 of the 338 baseline answers are blank** because of an out-of-memory retry bug (`kaggle/evalbase/evalbase.py:100`), accounting for **20.0 of the 25.7 points**. On the 227 questions the baseline answered, the gap is 8.6 points (78.4% vs 87.0%), though those are likely easier questions. The true gain awaits a clean baseline rerun. Full analysis: https://github.com/sihlangu-mthembu/sa-tax-rag-vs-finetune/blob/main/RESULTS.md
 
 Without tools the base model gets all key figures right on 19.0% of figure questions. Weak spot: long multi-issue
 adviser briefs (0 of 7 for both versions).
