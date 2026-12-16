@@ -14,7 +14,9 @@ ADAPTER = CONFIG.get("adapter", "EmperiusG/sa-tax-assistant-lora")
 USE_ADAPTER = bool(CONFIG.get("use_adapter", True)) and bool(ADAPTER)
 TAG = CONFIG.get("tag", "qwen35-4b-sa-tax-ft-vllm" if USE_ADAPTER else "qwen35-4b-base-vllm")
 LIMIT = CONFIG.get("limit")
-PAR = CONFIG.get("parallel", 24)
+PAR = CONFIG.get("parallel", 16)
+MAX_LEN = int(CONFIG.get("max_model_len", 16384))
+MAX_SEQS = int(CONFIG.get("max_num_seqs", 8))
 OUT = Path("/kaggle/working")
 LOG = []
 
@@ -53,8 +55,8 @@ sys.path.insert(0, str(B))
 from harness import agent  # noqa: E402
 from harness.retrieval import Search  # noqa: E402
 
-COMMON = ["--dtype", "half", "--max-model-len", "8192", "--gpu-memory-utilization", "0.90", "--language-model-only",
-          "--max-num-seqs", "16", "--disable-log-requests"]
+COMMON = ["--dtype", "half", "--max-model-len", str(MAX_LEN), "--gpu-memory-utilization", "0.90", "--language-model-only",
+          "--max-num-seqs", str(MAX_SEQS), "--disable-log-requests"]
 
 
 def start(gpu, port, args):
