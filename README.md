@@ -71,7 +71,13 @@ The test set was frozen before any training data existed ([eval/FROZEN.md](eval/
 | Path | What |
 |---|---|
 | `taxcalc/y2027.py` | Reference calculator, 2027 year of assessment, figures checked against SARS ([sources](sources/SOURCES.md)) |
+| `tests/` | Statutory invariant, adversarial input, tool-boundary, retrieval, and citation unit tests (`python -m unittest discover -v tests`) |
 | `eval/` | Test-set sample and the script that computes its answers |
 | `sources/` | Official sources used for retrieval (downloaded by script, not committed) |
+| `real/` | Pre-registered calculator, tool-boundary, retrieval, and citation hardening evaluation (`real/PLAN.md`, `real/RESULT.md`) |
+
+## Calculator, retrieval & harness hardening (`real/RESULT.md`)
+
+Evaluated on frozen commit `559181e` without modifying `eval/testset_v1.jsonl` (SHA-256 verified unchanged) or any committed run: **4 / 5 pre-registered marks passed** — exact `0.0` parity across 500 random valid calculations vs `994bc86` plus SARS 2026/27 bracket-continuity and threshold-rebate invariants; **40 / 40** adversarial/crash cases (`gross_sales=0`, negative taxes/credits/months/ages/treaty rates, `bool`-as-`int` and `NaN` tool calls) cleanly rejected while statutory losses return `0.0` / `0.5%`; zero-dependency UTF-8 inverted-index BM25 running **169 held-back queries in `42.1 ms` (`0.25 ms/query`)** (`hit@5 = 88.0%`, `mrr@10 = 0.823` on 100 unseen citation-grounded questions, while exposing a `calc`-figure collision defect in legacy `gold_sets()`); dotted/joined citation parsing improving `cites_ok` `120 → 122` with `0` regressions across all 338 frozen vLLM answers; and **8 / 8** unit tests + `ruff check` = 0 errors.
 
 Built with AI assistance (Claude).
