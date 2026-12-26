@@ -42,19 +42,27 @@ def figure_score(item: dict, answer: str) -> float | None:
 
 
 SECTION = re.compile(
-    r"\b(?:s\.?\s*|sections?\s+)(\d+[A-Z]{0,4}(?:\s*(?:,|and|&|/)\s*(?:s\.?\s*)?\d+[A-Z]{0,4})*)"
+    r"\b(?:ss?\.?\s*|sections?\s+)(\d+[A-Z]{0,4}(?:\s*(?:,|and|&|/)\s*(?:s\.?\s*)?\d+[A-Z]{0,4})*)"
     r"|\bpara(?:graph)?s?\s*(\d+[A-Z]?(?:\s*(?:,|and|&)\s*\d+[A-Z]?)*)",
     re.IGNORECASE,
 )
 _SEC_ITEM = re.compile(r"\d+[A-Z]{0,4}", re.IGNORECASE)
+# "section 23M, 30% of tax EBITDA" and "s 7C, 2027" cite one section: what follows says the second number is something else.
+_NOT_SECTION = re.compile(r"\s*(?:%|per\s?cent|months?\b|years?\b|days?\b|rand\b|million\b|dependants?\b|[ ,\u00a0]?\d{3}\b|\.\d)", re.IGNORECASE)
 
 
 def section_refs(text: str) -> set[str]:
-    refs: set[str] = set()
-    for sec_group, para_group in SECTION.findall(text or ""):
-        raw = sec_group or para_group
-        for item in _SEC_ITEM.findall(raw):
-            refs.add(item.lower())
+    text, refs = text or "", set()
+    for m in SECTION.finditer(text):
+        if m.group(1) and text[max(0, m.start() - 1):m.start()] in ("'", "\u2019"):
+            continue  # "the person's 5 dependants"
+        group = 1 if m.group(1) else 2
+        for n, item in enumerate(_SEC_ITEM.finditer(m.group(group))):
+            end = m.start(group) + item.end()
+            year = re.fullmatch(r"(?:19|20)\d\d", item.group())
+            if n and (year or _NOT_SECTION.match(text[end:end + 12])):
+                continue
+            refs.add(item.group().lower())
     return refs
 
 

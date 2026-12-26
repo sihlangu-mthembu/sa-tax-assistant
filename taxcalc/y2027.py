@@ -94,8 +94,10 @@ def normal_tax(taxable_income: float, age: int, medical_credits: float = 0.0) ->
 
 def medical_scheme_credit(members: int, months: int = 12) -> float:
     """Section 6A: members = taxpayer plus dependants on the scheme (0 to 12 months)."""
+    members = int(members) if isinstance(members, float) and members.is_integer() else members  # a model may send 2.0
     if isinstance(members, bool) or not isinstance(members, int) or members < 0:
         raise ValueError(f"members must be a non-negative integer, got {members!r}")
+    months = int(months) if isinstance(months, float) and months.is_integer() else months  # a model may send 2.0
     if isinstance(months, bool) or not isinstance(months, int) or not (0 <= months <= 12):
         raise ValueError(f"months must be an integer between 0 and 12, got {months!r}")
     if members == 0 or months == 0:

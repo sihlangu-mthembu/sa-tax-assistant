@@ -134,5 +134,20 @@ class RetrievalAndScoringTests(unittest.TestCase):
         self.assertEqual(score.section_refs("s10(1)(i) interest exemption"), {"10"})
 
 
+class AuditFixes(unittest.TestCase):
+    def test_a_number_after_a_citation_is_not_a_section(self):
+        from harness.score import section_refs
+        for text, want in {"section 23M, 30% of tax EBITDA": {"23m"}, "s 7C, 2027": {"7c"}, "s 6A and 12 months": {"6a"}, "section 8 and 45 000 rand": {"8"},
+                           "the person's 5 dependants": set(), "sections 11, 12 and 13": {"11", "12", "13"}, "ss 8F and 8FA": {"8f", "8fa"},
+                           "paragraph 2(d)": {"2"}}.items():
+            self.assertEqual(section_refs(text), want, text)
+
+    def test_a_whole_number_sent_as_a_decimal_is_accepted(self):
+        from taxcalc import y2027
+        self.assertEqual(y2027.medical_scheme_credit(2.0, 12.0), y2027.medical_scheme_credit(2, 12))
+        with self.assertRaises(ValueError):
+            y2027.medical_scheme_credit(2.5)
+
+
 if __name__ == "__main__":
     unittest.main()
