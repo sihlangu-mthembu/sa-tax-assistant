@@ -13,8 +13,8 @@ import re
 
 from . import tools
 
-TOOL_RE = re.compile(r"<tool>\s*(\{.*?\})\s*</tool>", re.S)
-ANSWER_RE = re.compile(r"<answer>(.*?)(?:</answer>|$)", re.S)
+TOOL_RE = re.compile(r"<tool>\s*(\{.*?\})\s*</tool>", re.DOTALL)
+ANSWER_RE = re.compile(r"<answer>(.*?)(?:</answer>|$)", re.DOTALL)
 MAX_STEPS = 6
 
 SYSTEM_TOOLS = """You are a South African tax assistant for the 2027 year of assessment (1 March 2026 to 28 February 2027; for companies, years of assessment ending 1 April 2026 to 31 March 2027), covering individuals, retirement funds, investments, trusts, companies, corporate advisory, industry regimes, private capital and non-profits.
@@ -61,7 +61,7 @@ def execute(call_text: str, search) -> str:
     return json.dumps({"error": "unknown tool"})
 
 
-THINK_RE = re.compile(r"<think>.*?(</think>|$)", re.S)
+THINK_RE = re.compile(r"<think>.*?(</think>|$)", re.DOTALL)
 LAST_STEP = "\n(This is your last step: reply now with your final <answer>...</answer>.)"
 
 

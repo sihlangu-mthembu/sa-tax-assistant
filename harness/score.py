@@ -4,8 +4,10 @@ from __future__ import annotations
 import json
 import re
 
-NUM = re.compile(r"(?<![\d.,])(\d{1,3}(?:[ , ]\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(\s*(?:million|billion|m\b|bn\b))?",
-                 re.I)
+NUM = re.compile(
+    r"(?<![\d.,])(\d{1,3}(?:[ , ]\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(\s*(?:million|billion|m\b|bn\b))?",
+    re.IGNORECASE,
+)
 
 
 def numbers(text: str) -> list[float]:
@@ -39,11 +41,21 @@ def figure_score(item: dict, answer: str) -> float | None:
     return sum(matches(f, found) for f in figs) / len(figs)
 
 
-SECTION = re.compile(r"\b(?:s|section|sections)\s?(\d+[A-Z]{0,4})|para(?:graph)?s?\s?(\d+[A-Z]?)", re.I)
+SECTION = re.compile(
+    r"\b(?:s\.?\s*|sections?\s+)(\d+[A-Z]{0,4}(?:\s*(?:,|and|&|/)\s*(?:s\.?\s*)?\d+[A-Z]{0,4})*)"
+    r"|\bpara(?:graph)?s?\s*(\d+[A-Z]?(?:\s*(?:,|and|&)\s*\d+[A-Z]?)*)",
+    re.IGNORECASE,
+)
+_SEC_ITEM = re.compile(r"\d+[A-Z]{0,4}", re.IGNORECASE)
 
 
 def section_refs(text: str) -> set[str]:
-    return {(a or b).lower() for a, b in SECTION.findall(text or "")}
+    refs: set[str] = set()
+    for sec_group, para_group in SECTION.findall(text or ""):
+        raw = sec_group or para_group
+        for item in _SEC_ITEM.findall(raw):
+            refs.add(item.lower())
+    return refs
 
 
 def cites_ok(item: dict, answer: str) -> bool | None:
@@ -71,7 +83,7 @@ def judge_prompt(item: dict, answer: str) -> str:
 
 
 def parse_judge(text: str) -> tuple[float, str]:
-    m = re.search(r"\{.*\}", text, re.S)
+    m = re.search(r"\{.*\}", text, re.DOTALL)
     try:
         d = json.loads(m.group(0)) if m else {}
         s = float(d.get("score", 0))

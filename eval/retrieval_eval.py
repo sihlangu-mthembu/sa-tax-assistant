@@ -22,7 +22,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from harness.retrieval import Search, load_passages, tokens  # noqa: E402
+from harness.retrieval import Search, load_passages, tokens
 
 DENSE = "BAAI/bge-small-en-v1.5"
 RERANKER = "BAAI/bge-reranker-base"
@@ -104,7 +104,8 @@ def qdrant_methods(passages, s):
 
 def main():
     passages = load_passages()
-    questions = [json.loads(line) for line in open(ROOT / "eval" / "testset_v1.jsonl")]
+    with (ROOT / "eval" / "testset_v1.jsonl").open(encoding="utf-8") as f:
+        questions = [json.loads(line) for line in f]
     labelled = gold_sets(questions, passages)
     qs, golds = [q["question"] for q, _ in labelled], [g for _, g in labelled]
     print(f"{len(passages)} passages; {len(labelled)} of {len(questions)} questions have a passage that prints their figures")
